@@ -53,7 +53,7 @@
               <div class="mt-3 mb-4">
               <a href="/" class="btn btn-dark">Menú Principal</a>
               <a href="/destinations/{{destination._id}}/edit" class="btn btn-success">Editar</a>
-              <a href="/destinations/{{destination._id}}/delete" class="btn btn-danger">Borrar</a>
+              <button type="button" id="delete-destination" class="btn btn-danger" onclick="showAlertWindow('{{destination._id}}')">Borrar</button>
             </div>
           </div>
         </div>

@@ -134,3 +134,24 @@
   window.addEventListener("load", initSwiper);
 
 })();
+
+window.showAlertWindow = async function(destinationId) {
+    let answer = confirm("¿Estás seguro de realizar la operación?");
+
+    if (answer) {
+      try {
+          const response = await fetch(`/destinations/${destinationId}`, {
+              method: "DELETE"
+          });
+          if (!response.ok) {
+              throw new Error("Error deleting destination");
+          }
+          console.log("Destination deleted successfully");
+          window.location.href = "/";
+      } catch (error) {
+          console.error(error);
+      }
+    } else {
+        console.log("Deletion cancelled");
+    }
+};
