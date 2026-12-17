@@ -144,14 +144,14 @@ window.showAlertWindow = async function(destinationId) {
               method: "DELETE"
           });
           if (!response.ok) {
-              throw new Error("Error deleting destination");
+              throw new Error("Error en el borrado");
           }
-          console.log("Destination deleted successfully");
+          console.log("Destino eliminado correctamente");
           window.location.href = "/";
       } catch (error) {
           console.error(error);
       }
     } else {
-        console.log("Deletion cancelled");
+        console.log("Borrado cancelado");
     }
 };
