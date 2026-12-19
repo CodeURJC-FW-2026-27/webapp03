@@ -309,7 +309,7 @@ router.get('/destinations/:id/edit', async (req, res) => {
     });
 });
 
-router.get('/destinations/:id/delete', async (req, res) => {
+router.delete('/destinations/:id', async (req, res) => {
     if (!ObjectId.isValid(req.params.id)) {
         return renderNotice(
             res, 404, 'Destino no encontrado',
@@ -333,14 +333,7 @@ router.get('/destinations/:id/delete', async (req, res) => {
         );
     }
 
-    return renderNotice(
-        res,
-        200,
-        'Destino eliminado',
-        'El destino se ha eliminado.',
-        '/',
-        'Volver al inicio'
-    );
+    return res.sendStatus(204);
 });
 
 router.get('/destinations/:id/image', async (req, res) => {

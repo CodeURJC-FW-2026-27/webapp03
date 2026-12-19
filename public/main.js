@@ -136,22 +136,19 @@
 })();
 
 window.showAlertWindow = async function(destinationId) {
-    let answer = confirm("¿Estás seguro de realizar la operación?");
+  if (!destinationId || !confirm("¿Estás seguro de realizar la operación?")) return;
 
-    if (answer) {
-      try {
-          const response = await fetch(`/destinations/${destinationId}`, {
-              method: "DELETE"
-          });
-          if (!response.ok) {
-              throw new Error("Error en el borrado");
-          }
-          console.log("Destino eliminado correctamente");
-          window.location.href = "/";
-      } catch (error) {
-          console.error(error);
-      }
-    } else {
-        console.log("Borrado cancelado");
+  try {
+    const response = await fetch(`/destinations/${encodeURIComponent(destinationId)}`, {
+      method: "DELETE"
+    });
+
+    if (!response.ok) {
+      throw new Error("Error en el borrado");
     }
+
+    window.location.href = "/";
+  } catch (error) {
+    console.error("No se pudo borrar el destino:", error);
+  }
 };
