@@ -311,19 +311,17 @@ router.get('/destinations/:id/edit', async (req, res) => {
 
 router.delete('/destinations/:id', async (req, res) => {
     if (!ObjectId.isValid(req.params.id)) {
-        return renderNotice(
-            res, 404, 'Destino no encontrado',
-            'No existe ese destino.', '/', 'Volver al inicio'
-        );
+        return res.status(404).json({
+            error: "Identificador de destino no válido"
+        });
     }
 
     const destination = await travel.deleteDestination(req.params.id);
 
     if (!destination) {
-        return renderNotice(
-            res, 404, 'Destino no encontrado',
-            'No existe ese destino.', '/', 'Volver al inicio'
-        );
+        return res.status(404).json({
+            error: "El destino no existe"
+        });
     }
 
     if (destination.imageFilename) {

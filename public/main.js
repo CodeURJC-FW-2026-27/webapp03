@@ -135,20 +135,68 @@
 
 })();
 
-window.showAlertWindow = async function(destinationId) {
-  if (!destinationId || !confirm("¿Estás seguro de realizar la operación?")) return;
+window.showAlertWindow = function(destinationId) {
+    if (!destinationId) return;
 
-  try {
-    const response = await fetch(`/destinations/${encodeURIComponent(destinationId)}`, {
-      method: "DELETE"
-    });
+    const modalElement = document.getElementById("deleteModal");
+    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+    const confirmButton = document.getElementById("confirmDeleteButton");
 
-    if (!response.ok) {
-      throw new Error("Error en el borrado");
-    }
+    // Mostrar modal de confirmación
+    modal.show();
 
-    window.location.href = "/";
-  } catch (error) {
-    console.error("No se pudo borrar el destino:", error);
-  }
+    confirmButton.onclick = async function() {
+        const originalHTML = confirmButton.innerHTML;
+
+        // Mostrar spinner
+        confirmButton.disabled = true;
+        confirmButton.innerHTML = `
+            <span class="spinner-border spinner-border-sm"
+                  role="status" aria-hidden="true"></span>
+            Eliminando...
+        `;
+
+        try {
+            const response = await fetch(
+                `/destinations/${encodeURIComponent(destinationId)}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            if (!response.ok) {
+                let message = `Error del servidor (${response.status})`;
+
+                try {
+                    const data = await response.json();
+                    message = data.error || message;
+                } catch {
+                }
+
+                throw new Error(message);
+            }
+
+            window.location.href = "/";
+
+        } catch (error) {
+            console.error("No se pudo borrar el destino:", error);
+
+            modal.hide();
+
+            document.getElementById("deleteErrorMessage").textContent =
+                `No se pudo borrar el destino. ${error.message}`;
+
+            const errorModal = bootstrap.Modal.getOrCreateInstance(
+                document.getElementById("deleteErrorModal")
+            );
+
+            modalElement.addEventListener("hidden.bs.modal", function() {
+                errorModal.show();
+            }, { once: true });
+
+        } finally {
+            confirmButton.disabled = false;
+            confirmButton.innerHTML = originalHTML;
+        }
+    };
 };
