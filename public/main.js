@@ -61,6 +61,43 @@
     checkScrollPosition();
   }
 
+  document.querySelectorAll('.activity-delete-form').forEach(form => {
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+
+      const button = form.querySelector('button[type="submit"]');
+      const spinner = form.querySelector('.activity-delete-spinner');
+      button.disabled = true;
+      spinner.classList.remove('d-none');
+
+      try {
+        const response = await fetch(form.action, { method: 'POST' });
+
+        if (!response.ok) {
+          let message = `Error del servidor (${response.status})`;
+          if (response.headers.get('content-type')?.includes('application/json')) {
+            const error = await response.json();
+            message = error.error || message;
+          }
+          throw new Error(message);
+        }
+
+        form.closest('.activity-item').remove();
+      } catch (error) {
+        console.error('No se pudo borrar la actividad:', error);
+        document.getElementById('activity-delete-error-message').textContent =
+          error.message || 'No se pudo borrar la actividad.';
+
+        bootstrap.Modal.getOrCreateInstance(
+          document.getElementById('activity-delete-error-modal')
+        ).show();
+      } finally {
+        button.disabled = false;
+        spinner.classList.add('d-none');
+      }
+    });
+  });
+
   /**
    * Apply .scrolled class to the body as the page is scrolled down
    */

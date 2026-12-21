@@ -521,31 +521,25 @@ router.post('/destinations/:id/activities/:activityId/delete', async (req, res) 
     const { id, activityId } = req.params;
 
     if (!ObjectId.isValid(id) || !ObjectId.isValid(activityId)) {
-        return renderNotice(
-            res, 404, 'Actividad no encontrada',
-            'Los identificadores no son válidos.',
-            '/', 'Volver al inicio'
-        );
+        return res.status(404).json({
+            error: 'Los identificadores no son válidos.'
+        });
     }
 
     const activity = await travel.getActivity(id, activityId);
 
     if (!activity) {
-        return renderNotice(
-            res, 404, 'Actividad no encontrada',
-            'No existe esa actividad en este destino.',
-            '/', 'Volver al inicio'
-        );
+        return res.status(404).json({
+            error: 'No existe esa actividad en este destino.'
+        });
     }
 
     const result = await travel.deleteActivity(id, activityId);
 
     if (result.modifiedCount === 0) {
-        return renderNotice(
-            res, 404, 'Actividad no encontrada',
-            'La actividad ya no está disponible.',
-            `/destinations/${id}`, 'Volver al destino'
-        );
+        return res.status(404).json({
+            error: 'La actividad ya no está disponible.'
+        });
     }
 
     if (activity.imageFilename) {
@@ -555,14 +549,7 @@ router.post('/destinations/:id/activities/:activityId/delete', async (req, res) 
         );
     }
 
-    return renderNotice(
-        res,
-        200,
-        'Actividad eliminada',
-        'La actividad se ha eliminado correctamente.',
-        `/destinations/${id}`,
-        'Volver al destino'
-    );
+    return res.sendStatus(204);
 });
 
 router.get('/destinations/:id/activities/:activityId/edit', async (req, res) => {
