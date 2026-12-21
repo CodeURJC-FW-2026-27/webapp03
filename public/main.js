@@ -312,45 +312,53 @@ function addActivityToList(activity, destinationId) {
 
     const activityElement = document.createElement("div");
     activityElement.className = "row gy-4 mb-4 activity-item";
+    activityElement.dataset.id = activity._id;
 
     const destinationPath = encodeURIComponent(destinationId);
     const activityPath = encodeURIComponent(activity._id);
 
     activityElement.innerHTML = 
-          `<div class="col-md-6">
-            <div class="d-flex align-items-center gap-3 mb-3">
-                <h5 class="mb-0">${escapeHtml(activity.title)}</h5>
+            `<div class="activity-view">
+              <div class="col-md-6">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                  <h5 class="mb-0">${escapeHtml(activity.title)}</h5>
 
-                <div class="d-flex gap-2">
-                    <a href="/destinations/${destinationPath}/activities/${activityPath}/edit"
-                       class="btn btn-success">
-                        Editar
-                    </a>
+                  <div class="d-flex gap-2">
+                      <button type="button" class="btn btn-success activity-edit-button"
+                          data-title="${escapeHtml(activity.title)}"
+                          data-price="${escapeHtml(activity.price)}"
+                          data-category="${escapeHtml(activity.category)}"
+                          data-description="${escapeHtml(activity.description)}"
+                          data-booking="${activity.requiresBooking}"
+                          data-image="${escapeHtml(activity.imageUrl)}">
+                          Editar
+                      </button>
 
-                    <form action="/destinations/${destinationPath}/activities/${activityPath}/delete"
-                          method="post" class="m-0 activity-delete-form">
-                        <button type="submit" class="btn btn-danger">
-                            Borrar
-                            <span class="spinner-border spinner-border-sm d-none activity-delete-spinner" aria-hidden="true"></span>
-                        </button>
-                    </form>
-                </div>
+                      <form action="/destinations/${destinationPath}/activities/${activityPath}/delete"
+                            method="post" class="m-0 activity-delete-form">
+                          <button type="submit" class="btn btn-danger">
+                              Borrar<span class="spinner-border spinner-border-sm d-none activity-delete-spinner" aria-hidden="true"></span>
+                          </button>
+                      </form>
+                  </div>
+              </div>
+
+              ${activity.imageUrl ? `
+                  <img src="${escapeHtml(activity.imageUrl)}"
+                      alt="${escapeHtml(activity.title)}"
+                      style="width: 350px; max-width: 100%; margin: 30px 0;">
+              ` : ""}
+
+              <p>Descripción: ${escapeHtml(activity.description)}</p>
+              <p>Precio: ${escapeHtml(activity.price)} €</p>
+              <p>Categoría: ${escapeHtml(activity.category)}</p>
+
+              <p>${activity.requiresBooking
+                  ? "Se necesita reserva previa"
+                  : "No se necesita reserva previa"}</p>
+              </div>
             </div>
-
-            ${activity.imageUrl ? `
-                <img src="${escapeHtml(activity.imageUrl)}"
-                     alt="${escapeHtml(activity.title)}"
-                     style="width: 350px; max-width: 100%; margin: 30px 0;">
-            ` : ""}
-
-            <p>Descripción: ${escapeHtml(activity.description)}</p>
-            <p>Precio: ${escapeHtml(activity.price)} €</p>
-            <p>Categoría: ${escapeHtml(activity.category)}</p>
-
-            <p>${activity.requiresBooking
-                ? "Se necesita reserva previa"
-                : "No se necesita reserva previa"}</p>
-          </div>`;
+            <div class="activity-edit-form d-none"></div>`;
 
     activitiesList.appendChild(activityElement);
 
@@ -496,3 +504,193 @@ if (activityForm) {
         }
     });
 }
+
+document.addEventListener("click", function(event) {
+    const button = event.target.closest(".activity-edit-button");
+    if (!button) return;
+
+    const item = button.closest(".activity-item");
+    const view = item.querySelector(".activity-view");
+    const container = item.querySelector(".activity-edit-form");
+
+    if (!activityForm || container.querySelector("form")) return;
+
+    const form = activityForm.cloneNode(true);
+    form.removeAttribute("id");
+    form.classList.add("activity-inline-edit");
+
+    form.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
+
+    ["title", "price", "description"].forEach(field => {
+        form.elements.namedItem(`activity-${field}`).value = button.dataset[field];
+    });
+
+    const categories = {
+        "Aventura": "adventure",
+        "Cultura": "culture",
+        "Gastronomía": "gastronomy",
+        "Naturaleza": "nature"
+    };
+
+    form.elements.namedItem("element-category").value =
+        categories[button.dataset.category] || button.dataset.category;
+
+    form.elements.namedItem("activity-requires-booking").value =
+        button.dataset.booking === "true" ? "yes" : "no";
+
+    form.elements.namedItem("image").required = false;
+
+    const destinationId = new URL(activityForm.action).pathname.split("/")[2];
+    form.action = `/destinations/${destinationId}/activities/${item.dataset.id}/edit`;
+
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "btn btn-danger ms-2 activity-edit-cancel";
+    cancel.textContent = "Cancelar";
+
+    cancel.onclick = () => {
+        container.replaceChildren();
+        container.classList.add("d-none");
+        view.classList.remove("d-none");
+    };
+
+    form.querySelector('[type="submit"]').after(cancel);
+
+    container.replaceChildren(form);
+    container.classList.remove("d-none");
+    container.classList.add("contact");
+    view.classList.add("d-none");
+});
+
+document.addEventListener("submit", async function(event) {
+    const form = event.target;
+    if (!form.matches(".activity-inline-edit")) return;
+
+    event.preventDefault();
+
+    const item = form.closest(".activity-item");
+    const view = item.querySelector(".activity-view");
+    const container = item.querySelector(".activity-edit-form");
+    const button = form.querySelector('[type="submit"]');
+    const fields = form.querySelectorAll("input, select, textarea");
+
+    form.classList.remove("was-validated");
+
+    fields.forEach(field => {
+        field.classList.remove("is-invalid");
+        field.setCustomValidity("");
+
+        const feedback = field.nextElementSibling;
+        if (feedback?.classList.contains("invalid-feedback")) {
+            feedback.textContent = "";
+        }
+
+        if (field.required && !field.value.trim()) {
+            field.setCustomValidity("Este campo es obligatorio.");
+        }
+
+        if (field.type === "number" && field.value !== "" &&
+            (!Number.isFinite(Number(field.value)) || Number(field.value) < 0)) {
+            field.setCustomValidity("Introduce un número válido igual o superior a cero.");
+        }
+    });
+
+    if (!form.checkValidity()) {
+        fields.forEach(field => {
+            if (!field.checkValidity()) {
+                field.classList.add("is-invalid");
+
+                const feedback = field.nextElementSibling;
+                if (feedback?.classList.contains("invalid-feedback")) {
+                    feedback.textContent = field.validationMessage;
+                }
+            }
+        });
+
+        form.classList.add("was-validated");
+        return;
+    }
+
+    button.disabled = true;
+    button.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Guardando cambios...';
+
+    try {
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: new FormData(form)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            Object.entries(result.fieldErrors || {}).forEach(([name, message]) => {
+                const field = form.elements.namedItem(name);
+                if (!field) return;
+
+                field.classList.add("is-invalid");
+
+                const feedback = field.nextElementSibling;
+                if (feedback?.classList.contains("invalid-feedback")) {
+                    feedback.textContent = message;
+                }
+            });
+
+            throw new Error(result.message || "No se pudo actualizar la actividad.");
+        }
+
+        if (!result.activity) {
+            throw new Error("El servidor no devolvió la actividad actualizada.");
+        }
+
+        const activity = result.activity;
+        const editButton = view.querySelector(".activity-edit-button");
+        const paragraphs = view.querySelectorAll("p");
+
+        view.querySelector("h5").textContent = activity.title;
+        paragraphs[0].textContent = `Descripción: ${activity.description}`;
+        paragraphs[1].textContent = `Precio: ${activity.price} €`;
+        paragraphs[2].textContent = `Categoría: ${activity.category}`;
+        paragraphs[3].textContent = activity.requiresBooking
+            ? "Se necesita reserva previa"
+            : "No se necesita reserva previa";
+
+        let image = view.querySelector("img");
+
+        if (activity.imageUrl) {
+            if (!image) {
+                image = document.createElement("img");
+                image.style.cssText = "width: 350px; max-width: 100%; margin: 30px 0;";
+                paragraphs[0].before(image);
+            }
+
+            image.src = activity.imageUrl;
+            image.alt = activity.title;
+        }
+
+        Object.assign(editButton.dataset, {
+            title: activity.title,
+            price: activity.price,
+            category: activity.category,
+            description: activity.description,
+            booking: String(activity.requiresBooking),
+            image: activity.imageUrl || ""
+        });
+
+        container.replaceChildren();
+        container.classList.add("d-none");
+        view.classList.remove("d-none");
+
+    } catch (error) {
+        console.error("Error al editar la actividad:", error);
+
+        document.getElementById("activityErrorMessage").textContent = error.message;
+
+        bootstrap.Modal.getOrCreateInstance(
+            document.getElementById("activityErrorModal")
+        ).show();
+
+    } finally {
+        button.disabled = false;
+        button.textContent = "Guardar";
+    }
+});

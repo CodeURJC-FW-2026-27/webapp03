@@ -116,27 +116,38 @@
               <h2 class="mb-4 mt-4">ACTIVIDADES</h2>
               <div id="activities-list">
               {{#destination.activities}}
-              <div class="row gy-4 mb-4 activity-item">
-                <div class="col-md-6">
-                  <div class="d-flex align-items-center gap-3 mb-3">
-                    <h5 class="mb-0">{{title}}</h5>
-                    <div class="d-flex gap-2">
-                      <a href="/destinations/{{destination._id}}/activities/{{_id}}/edit" class="btn btn-success">Editar</a>
-                      <form action="/destinations/{{destination._id}}/activities/{{_id}}/delete" method="post" class="m-0 activity-delete-form">
-                        <button type="submit" class="btn btn-danger">
-                          Borrar
-                          <span class="spinner-border spinner-border-sm d-none activity-delete-spinner" aria-hidden="true"></span>
+              <div class="row gy-4 mb-4 activity-item" data-id="{{_id}}">
+                <div class="activity-view">
+                  <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                      <h5 class="mb-0">{{title}}</h5>
+                      <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-success activity-edit-button"
+                          data-title="{{title}}"
+                          data-price="{{price}}"
+                          data-category="{{category}}"
+                          data-description="{{description}}"
+                          data-booking="{{requiresBooking}}"
+                          data-image="{{imageUrl}}">
+                          Editar
                         </button>
-                      </form>
+                        <form action="/destinations/{{destination._id}}/activities/{{_id}}/delete" method="post" class="m-0 activity-delete-form">
+                          <button type="submit" class="btn btn-danger">
+                            Borrar
+                            <span class="spinner-border spinner-border-sm d-none activity-delete-spinner" aria-hidden="true"></span>
+                          </button>
+                        </form>
+                      </div>
                     </div>
+                    {{#imageUrl}}<img src="{{imageUrl}}" alt="{{title}}" style="width: 350px; max-width: 100%; margin: 30px 0;">{{/imageUrl}}
+                    <p>Descripción: {{description}}</p>
+                    <p>Precio: {{price}} €</p>
+                    <p>Categoría: {{category}}</p>
+                    {{#requiresBooking}}<p>Se necesita reserva previa</p>{{/requiresBooking}}
+                    {{^requiresBooking}}<p>No se necesita reserva previa</p>{{/requiresBooking}}
                   </div>
-                  {{#imageUrl}}<img src="{{imageUrl}}" alt="{{title}}" style="width: 350px; max-width: 100%; margin: 30px 0;">{{/imageUrl}}
-                  <p>Descripción: {{description}}</p>
-                  <p>Precio: {{price}} €</p>
-                  <p>Categoría: {{category}}</p>
-                  {{#requiresBooking}}<p>Se necesita reserva previa</p>{{/requiresBooking}}
-                  {{^requiresBooking}}<p>No se necesita reserva previa</p>{{/requiresBooking}}
                 </div>
+                <div class="activity-edit-form d-none"></div>
               </div>
               {{/destination.activities}}
               </div>
@@ -254,38 +265,6 @@
         </div>
       </div>
     </div>
-  </div>
-
-
-  <div class="modal fade" id="activityErrorModal" tabindex="-1"
-      aria-labelledby="activityErrorTitle" aria-hidden="true">
-
-      <div class="modal-dialog">
-          <div class="modal-content bg-dark text-white">
-
-              <div class="modal-header">
-                  <h5 class="modal-title" id="activityErrorTitle">
-                      Error al crear la actividad
-                  </h5>
-
-                  <button type="button"
-                          class="btn-close btn-close-white"
-                          data-bs-dismiss="modal"
-                          aria-label="Cerrar"></button>
-              </div>
-
-              <div class="modal-body" id="activityErrorMessage"></div>
-
-              <div class="modal-footer">
-                  <button type="button"
-                          class="btn btn-secondary"
-                          data-bs-dismiss="modal">
-                      Cerrar
-                  </button>
-              </div>
-
-          </div>
-      </div>
   </div>
 
   <div class="modal fade" id="activityErrorModal" tabindex="-1"

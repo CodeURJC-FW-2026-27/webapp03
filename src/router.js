@@ -373,21 +373,20 @@ const saveActivity = async (req, res) => {
     const isEditing = req.params.activityId !== undefined;
     let previousActivity = null;
     if (!ObjectId.isValid(req.params.id)) {
-    if (req.file) {
-        await fs.rm(req.file.path, { force: true });
-    }
+        if (req.file) {
+            await fs.rm(req.file.path, { force: true });
+        }
 
-    if (!isEditing) {
+        if (!isEditing) {
+            return res.status(404).json({
+                message: "No existe ese destino."
+            });
+        }
+
         return res.status(404).json({
             message: "No existe ese destino."
         });
     }
-
-    return renderNotice(
-        res, 404, 'Destino no encontrado',
-        'No existe ese destino.', '/', 'Volver al inicio'
-    );
-}
 
 const destination = await travel.getDestination(req.params.id);
 
@@ -402,10 +401,9 @@ if (!destination) {
         });
     }
 
-    return renderNotice(
-        res, 404, 'Destino no encontrado',
-        'No existe ese destino.', '/', 'Volver al inicio'
-    );
+    return res.status(404).json({
+        message: "No existe ese destino."
+    });
 }
 
         if (isEditing) {
@@ -421,11 +419,9 @@ if (!destination) {
                 await fs.rm(req.file.path, { force: true });
             }
 
-            return renderNotice(
-                res, 404, 'Actividad no encontrada',
-                'No existe esa actividad en este destino.',
-                `/destinations/${req.params.id}`, 'Volver al destino'
-            );
+            return res.status(404).json({
+                message: "No existe esa actividad en este destino."
+            });
         }
     }
 
@@ -494,14 +490,10 @@ if (errors.length > 0) {
         });
     }
 
-    return renderNotice(
-        res,
-        400,
-        "No se pudo actualizar la actividad",
-        errors.join(" "),
-        `/destinations/${req.params.id}`,
-        "Volver al destino"
-    );
+    return res.status(400).json({
+        message: "Revisa los campos del formulario.",
+        fieldErrors
+    });
 }
 
 if (isEditing) {
@@ -516,11 +508,9 @@ if (isEditing) {
             await fs.rm(req.file.path, { force: true });
         }
 
-        return renderNotice(
-            res, 404, 'Actividad no encontrada',
-            'La actividad ya no está disponible.',
-            `/destinations/${req.params.id}`, 'Volver al destino'
-        );
+        return res.status(404).json({
+            message: "La actividad ya no está disponible."
+        });
     }
 
     if (req.file && previousActivity.imageFilename) {
@@ -542,14 +532,13 @@ if (isEditing) {
 }
 
 
-return renderNotice(
-    res,
-    200,
-    'Actividad actualizada',
-    'Los cambios se han guardado correctamente.',
-    `/destinations/${req.params.id}`,
-    'Volver al destino'
-);
+return res.json({
+    message: "Actividad actualizada correctamente",
+    activity: {
+        ...activity,
+        category: formatValue(activity.category)
+    }
+});
 };
 
 router.post('/destinations/:id/activities/new', upload.single('image'), saveActivity);
@@ -588,37 +577,4 @@ router.post('/destinations/:id/activities/:activityId/delete', async (req, res) 
     }
 
     return res.sendStatus(204);
-});
-
-router.get('/destinations/:id/activities/:activityId/edit', async (req, res) => {
-    const { id, activityId } = req.params;
-
-    if (!ObjectId.isValid(id) || !ObjectId.isValid(activityId)) {
-        return renderNotice(
-            res, 404, 'Actividad no encontrada',
-            'Los identificadores no son válidos.',
-            '/', 'Volver al inicio'
-        );
-    }
-
-    const activity = await travel.getActivity(id, activityId);
-
-    if (!activity) {
-        return renderNotice(
-            res, 404, 'Actividad no encontrada',
-            'No existe esa actividad en este destino.',
-            `/destinations/${id}`, 'Volver al destino'
-        );
-    }
-
-    const category = formatValue(activity.category).toLocaleUpperCase('es');
-
-    return res.render('edit_activity', {
-        destination: { _id: id },
-        activity,
-        isAdventure: category === 'AVENTURA',
-        isCulture: category === 'CULTURA',
-        isGastronomy: category === 'GASTRONOMÍA',
-        isNature: category === 'NATURALEZA'
-    });
 });
