@@ -142,19 +142,14 @@ window.showAlertWindow = function(destinationId) {
     const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
     const confirmButton = document.getElementById("confirmDeleteButton");
 
-    // Mostrar modal de confirmación
     modal.show();
 
     confirmButton.onclick = async function() {
         const originalHTML = confirmButton.innerHTML;
 
-        // Mostrar spinner
         confirmButton.disabled = true;
-        confirmButton.innerHTML = `
-            <span class="spinner-border spinner-border-sm"
-                  role="status" aria-hidden="true"></span>
-            Eliminando...
-        `;
+        confirmButton.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                  Eliminando...`;
 
         try {
             const response = await fetch(
@@ -200,3 +195,197 @@ window.showAlertWindow = function(destinationId) {
         }
     };
 };
+
+function addActivityToList(activity, destinationId) {
+    const activitiesList = document.getElementById("activities-list");
+    const noActivitiesMessage = document.getElementById("no-activities-message");
+
+    if (!activitiesList) {
+        throw new Error("No se encuentra la lista de actividades.");
+    }
+
+    const activityElement = document.createElement("div");
+    activityElement.className = "row gy-4 mb-4";
+
+    const destinationPath = encodeURIComponent(destinationId);
+    const activityPath = encodeURIComponent(activity._id);
+
+    activityElement.innerHTML = 
+          `<div class="col-md-6">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <h5 class="mb-0">${escapeHtml(activity.title)}</h5>
+
+                <div class="d-flex gap-2">
+                    <a href="/destinations/${destinationPath}/activities/${activityPath}/edit"
+                       class="btn btn-success">
+                        Editar
+                    </a>
+
+                    <form action="/destinations/${destinationPath}/activities/${activityPath}/delete"
+                          method="post" class="m-0">
+                        <button type="submit" class="btn btn-danger">
+                            Borrar
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            ${activity.imageUrl ? `
+                <img src="${escapeHtml(activity.imageUrl)}"
+                     alt="${escapeHtml(activity.title)}"
+                     style="width: 350px; max-width: 100%; margin: 30px 0;">
+            ` : ""}
+
+            <p>Descripción: ${escapeHtml(activity.description)}</p>
+            <p>Precio: ${escapeHtml(activity.price)} €</p>
+            <p>Categoría: ${escapeHtml(activity.category)}</p>
+
+            <p>${activity.requiresBooking
+                ? "Se necesita reserva previa"
+                : "No se necesita reserva previa"}</p>
+          </div>`;
+
+    activitiesList.appendChild(activityElement);
+
+    if (noActivitiesMessage) {
+        noActivitiesMessage.hidden = true;
+    }
+}
+
+function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(character) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        }[character];
+    });
+}
+
+const activityForm = document.getElementById("activityForm");
+
+if (activityForm) {
+    activityForm.addEventListener("submit", async function(event) {
+
+        if (!activityForm.action.endsWith("/new")) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const submitButton = activityForm.querySelector('button[type="submit"]');
+        const fields = activityForm.querySelectorAll("input, select, textarea");
+
+        fields.forEach(field => {
+            field.classList.remove("is-invalid");
+            field.setCustomValidity("");
+
+            const feedback = document.getElementById(`${field.id}-error`);
+            if (feedback) feedback.textContent = "";
+        });
+
+        activityForm.classList.remove("was-validated");
+
+        fields.forEach(field => {
+            if (field.required && !field.value.trim()) {
+                field.setCustomValidity("Este campo es obligatorio.");
+            }
+
+            if (field.type === "number" && field.value !== "" &&
+                (!Number.isFinite(Number(field.value)) || Number(field.value) < 0)) {
+                field.setCustomValidity("Introduce un número válido igual o superior a cero.");
+            }
+        });
+
+        if (!activityForm.checkValidity()) {
+            fields.forEach(field => {
+                if (!field.checkValidity()) {
+                    field.classList.add("is-invalid");
+
+                    const feedback = document.getElementById(`${field.id}-error`);
+                    if (feedback) {
+                        feedback.textContent = field.validationMessage;
+                    }
+                }
+            });
+
+            activityForm.classList.add("was-validated");
+            return;
+        }
+
+        const formData = new FormData(activityForm);
+
+        submitButton.disabled = true;
+        submitButton.innerHTML = `
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            Creando actividad...
+        `;
+
+        try {
+            const response = await fetch(activityForm.action, {
+                method: "POST",
+                body: formData
+            });
+
+            let result;
+            try {
+                result = await response.json();
+            } catch {
+                throw new Error(`Respuesta inesperada del servidor (${response.status})`);
+            }
+
+            if (!response.ok) {
+                if (result.fieldErrors) {
+                    Object.entries(result.fieldErrors).forEach(([fieldName, message]) => {
+                        const field = activityForm.elements.namedItem(fieldName);
+                        const feedback = document.getElementById(`${field?.id}-error`);
+
+                        if (field) {
+                            field.classList.add("is-invalid");
+                        }
+
+                        if (feedback) {
+                            feedback.textContent = message;
+                        }
+                    });
+                    document.getElementById("activityErrorMessage").textContent = result.message || "Revisa los errores del formulario.";
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById("activityErrorModal")).show();
+                    return;
+                }
+
+                throw new Error(result.message || "No se ha podido crear la actividad.");
+            }
+
+            const destinationId = new URL(activityForm.action).pathname.split("/")[2];
+            addActivityToList(result.activity, destinationId)
+            activityForm.reset();
+            activityForm.classList.remove("was-validated");
+
+            fields.forEach(field => {
+              field.classList.remove("is-invalid");
+              field.setCustomValidity("");
+
+              const feedback = document.getElementById(`${field.id}-error`);
+
+              if (feedback) {
+                  feedback.textContent = "";
+              }
+            });
+
+        } catch (error) {
+            console.error("Error creating activity:", error);
+
+            document.getElementById("activityErrorMessage").textContent = error.message;
+
+            bootstrap.Modal.getOrCreateInstance(
+                document.getElementById("activityErrorModal")
+            ).show();
+
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = "Guardar";
+        }
+    });
+}

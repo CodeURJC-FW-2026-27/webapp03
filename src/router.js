@@ -343,20 +343,40 @@ const saveActivity = async (req, res) => {
     const isEditing = req.params.activityId !== undefined;
     let previousActivity = null;
     if (!ObjectId.isValid(req.params.id)) {
-        return renderNotice(
-            res, 404, 'Destino no encontrado',
-            'No existe ese destino.', '/', 'Volver al inicio'
-        );
+    if (req.file) {
+        await fs.rm(req.file.path, { force: true });
     }
 
-    const destination = await travel.getDestination(req.params.id);
-
-    if (!destination) {
-        return renderNotice(
-            res, 404, 'Destino no encontrado',
-            'No existe ese destino.', '/', 'Volver al inicio'
-        );
+    if (!isEditing) {
+        return res.status(404).json({
+            message: "No existe ese destino."
+        });
     }
+
+    return renderNotice(
+        res, 404, 'Destino no encontrado',
+        'No existe ese destino.', '/', 'Volver al inicio'
+    );
+}
+
+const destination = await travel.getDestination(req.params.id);
+
+if (!destination) {
+    if (req.file) {
+        await fs.rm(req.file.path, { force: true });
+    }
+
+    if (!isEditing) {
+        return res.status(404).json({
+            message: "No existe ese destino."
+        });
+    }
+
+    return renderNotice(
+        res, 404, 'Destino no encontrado',
+        'No existe ese destino.', '/', 'Volver al inicio'
+    );
+}
 
         if (isEditing) {
         if (ObjectId.isValid(req.params.activityId)) {
@@ -394,58 +414,63 @@ const saveActivity = async (req, res) => {
         : previousActivity?.imageUrl || ''
 };
 
-const errors = [];
+const fieldErrors = {};
 
 if (!activity.title) {
-    errors.push('El título de la actividad es obligatorio.');
+    fieldErrors["activity-title"] = "El título es obligatorio.";
 } else if (await travel.activityTitleExists(
     req.params.id,
     activity.title,
     req.params.activityId
 )) {
-    errors.push('Ya existe una actividad con ese título en este destino.');
+    fieldErrors["activity-title"] = "Ya existe una actividad con ese título.";
 }
 
 if (!activity.description) {
-    errors.push('La descripción de la actividad es obligatoria.');
+    fieldErrors["activity-description"] = "La descripción es obligatoria.";
 }
 
 if (
-    !String(req.body['activity-price'] || '').trim() ||
+    !String(req.body["activity-price"] || "").trim() ||
     !Number.isFinite(activity.price) ||
     activity.price < 0
 ) {
-    errors.push('El precio debe ser un importe en euros mayor o igual que cero.');
+    fieldErrors["activity-price"] = "Introduce un precio válido.";
 }
 
-const validCategories = ['adventure', 'culture', 'gastronomy', 'nature'];
-
-if (!validCategories.includes(activity.category)) {
-    errors.push('Selecciona una categoría válida.');
+if (!["adventure", "culture", "gastronomy", "nature"].includes(activity.category)) {
+    fieldErrors["element-category"] = "Selecciona una categoría válida.";
 }
 
-const bookingValue = req.body['activity-requires-booking'];
-
-if (bookingValue !== 'yes' && bookingValue !== 'no') {
-    errors.push('Indica si la actividad requiere reserva previa.');
+if (!["yes", "no"].includes(req.body["activity-requires-booking"])) {
+    fieldErrors["activity-requires-booking"] = "Selecciona si requiere reserva.";
 }
 
-if (!req.file && !isEditing) {
-    errors.push('Selecciona una imagen.');
+if (!isEditing && !req.file) {
+    fieldErrors["image"] = "Selecciona una imagen.";
 }
+
+const errors = Object.values(fieldErrors);
 
 if (errors.length > 0) {
     if (req.file) {
         await fs.rm(req.file.path, { force: true });
     }
 
+    if (!isEditing) {
+        return res.status(400).json({
+            message: "Revisa los campos del formulario.",
+            fieldErrors
+        });
+    }
+
     return renderNotice(
         res,
         400,
-        isEditing ? 'No se pudo actualizar la actividad' : 'No se pudo crear la actividad',
-        errors.join(' '),
+        "No se pudo actualizar la actividad",
+        errors.join(" "),
         `/destinations/${req.params.id}`,
-        'Volver al destino'
+        "Volver al destino"
     );
 }
 
@@ -476,15 +501,22 @@ if (isEditing) {
     }
 } else {
     await travel.addActivity(req.params.id, activity);
+
+    return res.status(201).json({
+    message: "Actividad creada correctamente",
+    activity: {
+        ...activity,
+        category: formatValue(activity.category)
+    }
+    });
 }
+
 
 return renderNotice(
     res,
     200,
-    isEditing ? 'Actividad actualizada' : 'Actividad creada',
-    isEditing
-        ? 'Los cambios se han guardado correctamente.'
-        : 'La actividad se ha añadido correctamente al destino.',
+    'Actividad actualizada',
+    'Los cambios se han guardado correctamente.',
     `/destinations/${req.params.id}`,
     'Volver al destino'
 );

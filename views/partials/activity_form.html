@@ -1,33 +1,38 @@
-<form action="/destinations/{{destination._id}}/activities/{{#activity}}{{_id}}/edit{{/activity}}{{^activity}}new{{/activity}}" method="post" enctype="multipart/form-data" class="php-email-form" data-aos="fade-up" data-aos-delay="300">
+<form id="activityForm" action="/destinations/{{destination._id}}/activities/{{#activity}}{{_id}}/edit{{/activity}}{{^activity}}new{{/activity}}" method="post" enctype="multipart/form-data" class="php-email-form" data-aos="fade-up" data-aos-delay="300" novalidate>
     <div class="row gy-4">
             <!--New activity features-->
 
             <div class="col-md-6">
-              <input type="text" name="activity-title" value="{{activity.title}}" class="form-control" placeholder="Título de la actividad" required>
+              <input type="text" id="activity-title" name="activity-title" value="{{activity.title}}" class="form-control" placeholder="Título de la actividad" required>
+              <div class="invalid-feedback" id="activity-title-error"></div>
             </div>        
             <div class="col-md-6">
-              <input type="number" name="activity-price" value="{{activity.price}}" class="form-control" placeholder="Precio (€)" required step="0.01" min="0">
+              <input type="number" id="activity-price" name="activity-price" value="{{activity.price}}" class="form-control" placeholder="Precio (€)" required step="0.01" min="0">
+              <div class="invalid-feedback" id="activity-price-error"></div>
             </div>
             <div class="col-md-6">
-              <select name="element-category" class="form-select" required>
+              <select id="element-category" name="element-category" class="form-select" required>
                 <option value="" disabled {{^activity}}selected{{/activity}}>Selecciona la categoría de la actividad</option>
                 <option value="adventure" {{#isAdventure}}selected{{/isAdventure}}>AVENTURA</option>
                 <option value="culture" {{#isCulture}}selected{{/isCulture}}>CULTURA</option>
                 <option value="gastronomy" {{#isGastronomy}}selected{{/isGastronomy}}>GASTRONOMÍA</option>
                 <option value="nature" {{#isNature}}selected{{/isNature}}>NATURALEZA</option>
               </select>
+              <div class="invalid-feedback" id="element-category-error"></div>
             </div>
 
             <div class="col-md-6">
-              <select name="activity-requires-booking" class="form-select" required>
+              <select id="activity-requires-booking" name="activity-requires-booking" class="form-select" required>
                 <option value="" disabled {{^activity}}selected{{/activity}}>¿Requiere reserva previa?</option>
                 <option value="yes" {{#activity.requiresBooking}}selected{{/activity.requiresBooking}}>SÍ</option>
                 <option value="no" {{#activity}}{{^requiresBooking}}selected{{/requiresBooking}}{{/activity}}>NO</option>
               </select>
+              <div class="invalid-feedback" id="activity-requires-booking-error"></div>
             </div>
 
             <div class="col-md-12">
-              <textarea class="form-control" name="activity-description" rows="6" placeholder="Descripción de la actividad" required>{{activity.description}}</textarea>
+              <textarea id="activity-description" class="form-control" name="activity-description" rows="6" placeholder="Descripción de la actividad" required>{{activity.description}}</textarea>
+              <div class="invalid-feedback" id="activity-description-error"></div>
             </div>
 
             <div class="col-md-12">
@@ -37,7 +42,8 @@
                 <p>Selecciona otra imagen si quieres cambiarla.</p>
                 {{/activity}}
 
-                <input type="file" class="form-control" name="image" accept="image/*" {{^activity}}required{{/activity}}>
+                <input type="file" id="activity-image" class="form-control" name="image" accept="image/*" {{^activity}}required{{/activity}}>
+                <div class="invalid-feedback" id="activity-image-error"></div>
             </div>
             
             <!--/New activity features-->
