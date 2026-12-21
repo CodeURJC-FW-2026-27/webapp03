@@ -31,6 +31,17 @@ const priceRangeOptions = [
     { value: 'high', label: 'Alto' },
     { value: 'luxury', label: 'Lujo' }
 ];
+const destinationsPerPage = 6;
+
+const getDestinationFilters = (query) => {
+    const search = String(query.search || '').trim();
+    const priceRange = typeof query.priceRange === 'string'
+        && priceRangeOptions.some((option) => option.value === query.priceRange && option.value)
+        ? query.priceRange
+        : '';
+
+    return { search, priceRange };
+};
 
 const formatValue = (value) => {
     const normalized = String(value || '').toLocaleLowerCase('es');
@@ -74,20 +85,15 @@ const renderDestinationDetail = async (req, res) => {
 
 const renderIndex = async (req, res) => {
     const currentPage = Math.max(1, parseInt(req.query.page) || 1);
-    const search = String(req.query.search || '').trim();
-    const priceRange = typeof req.query.priceRange === 'string'
-        && priceRangeOptions.some((option) => option.value === req.query.priceRange && option.value)
-        ? req.query.priceRange
-        : '';
-    const limit = 6;
+    const { search, priceRange } = getDestinationFilters(req.query);
     const totalDestinations = await travel.countDestinations(search, priceRange);
-    const totalPages = Math.ceil(totalDestinations / limit);
-    const destinations = await travel.getDestinations(currentPage, limit, search, priceRange);
-    const filterParams = new URLSearchParams();
-    if (search) filterParams.set('search', search);
-    if (priceRange) filterParams.set('priceRange', priceRange);
-    const filterQuery = filterParams.toString();
-    const paginationQuery = filterQuery ? `&${filterQuery}` : '';
+    const totalPages = Math.ceil(totalDestinations / destinationsPerPage);
+    const destinations = await travel.getDestinations(
+        currentPage,
+        destinationsPerPage,
+        search,
+        priceRange
+    );
     const categories = priceRangeOptions.map((option) => {
         const categoryParams = new URLSearchParams();
         if (option.value) categoryParams.set('priceRange', option.value);
@@ -101,32 +107,45 @@ const renderIndex = async (req, res) => {
         };
     });
 
-    const pages = [];
-    for (let i = 1; i <= totalPages; i++) {
-        pages.push({
-            number: i,
-            numero: `${i}${paginationQuery}`,
-            active: i === currentPage
-        });
-    }
-
     res.render('index', {
         destinations: destinations.map(formatDestination),
         currentPage,
-        totalPages,
-        pages,
         categories,
         priceRange,
         search,
-        hasPrevious: currentPage > 1,
         hasNext: currentPage < totalPages,
-        previousPage: `${currentPage - 1}${paginationQuery}`,
-        nextPage: `${currentPage + 1}${paginationQuery}`
+        nextPage: currentPage + 1
     });
 };
 
 router.get('/', renderIndex);
 router.get('/index.html', renderIndex);
+router.get('/api/destinations', async (req, res, next) => {
+    const page = Number(req.query.page);
+    if (!Number.isInteger(page) || page < 1) {
+        return res.status(400).json({ error: 'La página solicitada no es válida.' });
+    }
+
+    const { search, priceRange } = getDestinationFilters(req.query);
+    const totalDestinations = await travel.countDestinations(search, priceRange);
+    const destinations = await travel.getDestinations(
+        page,
+        destinationsPerPage,
+        search,
+        priceRange
+    );
+
+    res.render('partials/destination_cards', {
+        destinations: destinations.map(formatDestination)
+    }, (error, html) => {
+        if (error) return next(error);
+
+        res.json({
+            html,
+            hasMore: page * destinationsPerPage < totalDestinations
+        });
+    });
+});
 
 router.get('/new_element.html', (_req, res) => res.render('new_element'));
 router.get('/api/destinations/check-name', async (req, res) => {

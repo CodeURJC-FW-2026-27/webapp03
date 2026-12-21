@@ -9,6 +9,58 @@
 (function() {
   "use strict";
 
+  const destinationList = document.querySelector('#destination-list');
+  if (destinationList) {
+    const status = document.querySelector('#destination-load-status');
+    let nextPage = Number(destinationList.dataset.currentPage) + 1;
+    let hasMore = destinationList.dataset.hasMore === 'true';
+    let isLoading = false;
+
+    async function loadNextPage() {
+      if (isLoading || !hasMore) return;
+
+      isLoading = true;
+      let shouldCheckScrollPosition = false;
+      status.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando destinos...';
+
+      const params = new URLSearchParams({
+        page: nextPage,
+        search: destinationList.dataset.search,
+        priceRange: destinationList.dataset.priceRange
+      });
+
+      try {
+        const response = await fetch(`/api/destinations?${params}`);
+        if (!response.ok) {
+          throw new Error(`Error del servidor (${response.status})`);
+        }
+
+        const result = await response.json();
+        destinationList.insertAdjacentHTML('beforeend', result.html);
+        nextPage++;
+        hasMore = result.hasMore;
+        destinationList.dataset.hasMore = String(hasMore);
+        shouldCheckScrollPosition = true;
+        status.textContent = hasMore ? '' : 'No hay más destinos.';
+      } catch (error) {
+        console.error('No se pudieron cargar más destinos:', error);
+        status.textContent = 'No se pudieron cargar más destinos.';
+      } finally {
+        isLoading = false;
+        if (shouldCheckScrollPosition) checkScrollPosition();
+      }
+    }
+
+    function checkScrollPosition() {
+      const nearPageEnd = window.innerHeight + window.scrollY
+        >= document.documentElement.scrollHeight - 300;
+      if (nearPageEnd) loadNextPage();
+    }
+
+    window.addEventListener('scroll', checkScrollPosition);
+    checkScrollPosition();
+  }
+
   /**
    * Apply .scrolled class to the body as the page is scrolled down
    */

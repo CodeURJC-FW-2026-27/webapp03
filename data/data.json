@@ -241,5 +241,95 @@
         "imageUrl": "/uploads/surf-bondi.jpg"
       }
     ]
+  },
+  {
+    "name": "Bahía de Ha-Long",
+    "country": "Vietnam",
+    "continent": "Asia",
+    "description": "Conjunto de islotes de piedra caliza y aguas tranquilas, ideal para recorrer en barco.",
+    "priceRange": "MEDIO",
+    "recommendedSeason": "OTOÑO",
+    "imageUrl": "/uploads/halong.jpg",
+    "activities": []
+  },
+  {
+    "name": "Barrio de Gion",
+    "country": "Japón",
+    "continent": "Asia",
+    "description": "Distrito histórico de Kioto conocido por sus casas tradicionales y sus casas de té.",
+    "priceRange": "ALTO",
+    "recommendedSeason": "PRIMAVERA",
+    "imageUrl": "/uploads/ceremonia-te.jpg",
+    "activities": []
+  },
+  {
+    "name": "Mercado Nishiki",
+    "country": "Japón",
+    "continent": "Asia",
+    "description": "Mercado cubierto de Kioto con puestos de comida local, productos frescos y dulces japoneses.",
+    "priceRange": "MEDIO",
+    "recommendedSeason": "OTOÑO",
+    "imageUrl": "/uploads/nishiki.jpg",
+    "activities": []
+  },
+  {
+    "name": "Hierve el Agua",
+    "country": "México",
+    "continent": "América",
+    "description": "Paisaje de cascadas petrificadas y pozas naturales situado en las montañas de Oaxaca.",
+    "priceRange": "ECONÓMICO",
+    "recommendedSeason": "INVIERNO",
+    "imageUrl": "/uploads/hierve-agua.jpg",
+    "activities": []
+  },
+  {
+    "name": "Valle Sagrado",
+    "country": "Perú",
+    "continent": "América",
+    "description": "Valle andino de paisajes montañosos, terrazas agrícolas y antiguos asentamientos incas.",
+    "priceRange": "MEDIO",
+    "recommendedSeason": "VERANO",
+    "imageUrl": "/uploads/valle-sagrado.jpg",
+    "activities": []
+  },
+  {
+    "name": "Table Mountain",
+    "country": "Sudáfrica",
+    "continent": "África",
+    "description": "Montaña de cima plana con rutas de senderismo y vistas panorámicas de Ciudad del Cabo.",
+    "priceRange": "MEDIO",
+    "recommendedSeason": "VERANO",
+    "imageUrl": "/uploads/table-mountain.jpg",
+    "activities": []
+  },
+  {
+    "name": "Boulders Beach",
+    "country": "Sudáfrica",
+    "continent": "África",
+    "description": "Playa protegida cerca de Ciudad del Cabo donde se puede observar una colonia de pingüinos.",
+    "priceRange": "ECONÓMICO",
+    "recommendedSeason": "VERANO",
+    "imageUrl": "/uploads/boulders-beach.jpg",
+    "activities": []
+  },
+  {
+    "name": "Bondi Beach",
+    "country": "Australia",
+    "continent": "Oceanía",
+    "description": "Playa de Sídney conocida por el surf, sus paseos costeros y su ambiente animado.",
+    "priceRange": "ALTO",
+    "recommendedSeason": "VERANO",
+    "imageUrl": "/uploads/surf-bondi.jpg",
+    "activities": []
+  },
+  {
+    "name": "Ópera de Sídney",
+    "country": "Australia",
+    "continent": "Oceanía",
+    "description": "Edificio emblemático junto al puerto de Sídney, reconocido por su arquitectura y espectáculos.",
+    "priceRange": "ALTO",
+    "recommendedSeason": "INVIERNO",
+    "imageUrl": "/uploads/opera-house.jpg",
+    "activities": []
   }
 ]

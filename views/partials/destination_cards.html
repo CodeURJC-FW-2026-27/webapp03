@@ -1,0 +1,13 @@
+{{#destinations}}
+<div class="col-xl-4 col-lg-6 col-md-12">
+  <article class="gallery-item destination-card h-100">
+    <a href="/destinations/{{_id}}" class="destination-image">
+      <img src="{{imageUrl}}" class="img-fluid" alt="Destino {{name}}">
+    </a>
+    <div class="destination-info">
+      <h2>{{name}}</h2>
+      <p class="destination-price mb-0">Rango de precio <span>{{priceRange}}</span></p>
+    </div>
+  </article>
+</div>
+{{/destinations}}

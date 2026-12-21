@@ -113,53 +113,20 @@
           </a>
         </div>
 
-        <div class="row gy-4 justify-content-center">
-          {{#destinations}}
-          <div class="col-xl-4 col-lg-6 col-md-12">
-            <article class="gallery-item destination-card h-100">
-              <a href="/destinations/{{_id}}" class="destination-image">
-                <img src="{{imageUrl}}" class="img-fluid" alt="Destino {{name}}">
-              </a>
-              <div class="destination-info">
-                <h2>{{name}}</h2>
-                <p class="destination-price mb-0">Rango de precio <span>{{priceRange}}</span></p>
-              </div>
-            </article>
-          </div>
-          {{/destinations}}
-          {{^destinations}}
-          <p class="text-center">No hay destinos disponibles.</p>
-          {{/destinations}}
+        <div
+          class="row gy-4 justify-content-center"
+          id="destination-list"
+          data-current-page="{{currentPage}}"
+          data-has-more="{{hasNext}}"
+          data-search="{{search}}"
+          data-price-range="{{priceRange}}"
+        >
+          {{> destination_cards}}
         </div>
-
-        <!-- Pages -->
-
-        {{#totalPages}}
-        <div class="pagination-container">
-
-          <!-- Ant Page -->
-      
-          {{#hasPrevious}}
-          <a href="/?page={{previousPage}}"> Anterior </a>
-          {{/hasPrevious}}
-
-          <!-- Page number -->
-          {{#pages}}
-            {{#active}}
-              <span class="active">[{{number}}]</span>
-            {{/active}}
-            {{^active}}
-              <a href="/?page={{numero}}">{{number}}</a>
-            {{/active}}
-          {{/pages}}
-
-          <!-- Next Page -->
-          {{#hasNext}}
-          <a href="/?page={{nextPage}}"> Siguiente </a>
-          {{/hasNext}}
-
-        </div>
-        {{/totalPages}}      
+        {{^destinations}}
+        <p class="text-center">No hay destinos disponibles.</p>
+        {{/destinations}}
+        <div id="destination-load-status" class="text-center mt-4" role="status" aria-live="polite"></div>
       
       </div>
 
