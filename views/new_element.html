@@ -122,7 +122,21 @@
           <p>Selecciona otra imagen si quieres cambiarla.</p>
           {{/destination}}
 
-          <input type="file" class="form-control" name="image" accept="image/*" {{^destination}}required{{/destination}}>
+          <div id="image-drop-zone" class="border rounded p-3 text-center">
+    <p>Arrastra una imagen o selecciona un archivo</p>
+
+    <input type="file" id="image-input" class="form-control" name="image" accept="image/*" {{^destination}}required{{/destination}}>
+</div>
+
+<div id="image-preview-container" class="mt-3 d-none">
+    <p>Imagen seleccionada:</p>
+
+    <img id="image-preview" alt="Imagen seleccionada" style="max-width: 300px;">
+
+    <button type="button" id="remove-image" class="btn btn-danger">
+        Quitar imagen
+    </button>
+</div>
         </div>
             
             <!--/New element features-->
@@ -181,6 +195,7 @@
   <!-- Main JS File -->
   <script src="/assets/js/main.js"></script>
   <script src="/assets/js/destination-form.js"></script>
+  <script src="/assets/js/destination-images.js"></script>
 
 </body>
 

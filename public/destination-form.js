@@ -42,6 +42,10 @@ function validateField(field) {
     } else if (field.name === "description" &&
         (value.length < 3 || value.length > 500)) {
         message = "La descripción debe tener entre 3 y 500 caracteres";
+    } else if (field.name === "image" && field.files.length > 0) {
+        if (!field.files[0].type.startsWith("image/")) {
+            message = "Debes seleccionar una imagen";
+        }
     }
 
     showError(field, message);
