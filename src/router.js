@@ -129,6 +129,17 @@ router.get('/', renderIndex);
 router.get('/index.html', renderIndex);
 
 router.get('/new_element.html', (_req, res) => res.render('new_element'));
+router.get('/api/destinations/check-name', async (req, res) => {
+    const name = String(req.query.name || '').trim();
+    const id = String(req.query.id || '');
+
+    const destination = await travel.getDestinationByName(name);
+
+    res.json({
+        exists: destination !== null &&
+            destination._id.toString() !== id
+    });
+});
 
 const createDestination = async (req, res) => {
     const isEditing = req.params.id !== undefined;

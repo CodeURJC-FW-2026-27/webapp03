@@ -42,11 +42,51 @@ function validateField(field) {
     return message === "";
 }
 
-nameInput.addEventListener("input", () => {
-    validateField(nameInput);
-});
+async function validateName() {
+    if (!validateField(nameInput)) {
+        return false;
+    }
 
-form.addEventListener("submit", (event) => {
+    const name = nameInput.value.trim();
+    const id = form.dataset.destinationId;
+
+    try {
+        const response = await fetch(
+            "/api/destinations/check-name?name=" +
+            encodeURIComponent(name) + "&id=" + encodeURIComponent(id)
+        );
+
+        if (!response.ok) {
+            throw new Error("Request failed");
+        }
+
+        const data = await response.json();
+
+        if (nameInput.value.trim() !== name) {
+            return false;
+        }
+
+        if (data.exists) {
+            showError(nameInput, "El destino ya existe");
+            return false;
+        }
+
+        showError(nameInput, "");
+        return true;
+
+    } catch (error) {
+        if (nameInput.value.trim() === name) {
+            showError(nameInput, "No se pudo comprobar el nombre");
+        }
+        return false;
+    }
+}
+
+nameInput.addEventListener("input", validateName);
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
     let valid = true;
 
     for (const fieldName of fields) {
@@ -58,6 +98,10 @@ form.addEventListener("submit", (event) => {
     }
 
     if (!valid) {
-        event.preventDefault();
+        return;
+    }
+
+    if (await validateName()) {
+        form.submit();
     }
 });
