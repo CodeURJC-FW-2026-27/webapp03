@@ -129,6 +129,9 @@
 
             <div class="col-md-12 text-center">
               <input type="submit" class="btn btn-success" value="Guardar">
+                <div id="destination-spinner" class="spinner-border text-success d-none" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
               <a href="/" class="btn btn-danger">Cancelar</a>
             </div>
 
@@ -143,6 +146,23 @@
   </main>
 
   {{> site_footer}}
+  <div class="modal fade" id="destination-error-modal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-dark">Error al guardar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="destination-error-message">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
   <!-- Scroll Top -->
   <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>

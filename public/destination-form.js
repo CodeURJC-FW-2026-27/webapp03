@@ -33,6 +33,12 @@ function validateField(field) {
         message = "Este campo es obligatorio";
     } else if (field.name === "name" && !/^\p{Lu}/u.test(value)) {
         message = "El nombre debe comenzar con mayúscula";
+    } else if (field.name === "country" || field.name === "continent") {
+        if (!/^\p{Lu}/u.test(value)) {
+            message = "Debe comenzar con mayúscula";
+        } else if (value.length < 3 || value.length > 50) {
+            message = "Debe tener entre 3 y 50 caracteres";
+        }
     } else if (field.name === "description" &&
         (value.length < 3 || value.length > 500)) {
         message = "La descripción debe tener entre 3 y 500 caracteres";
@@ -84,6 +90,13 @@ async function validateName() {
 
 nameInput.addEventListener("input", validateName);
 
+const spinner = document.getElementById("destination-spinner");
+const submitButton = form.querySelector('input[type="submit"]');
+const errorModal = new bootstrap.Modal(
+    document.getElementById("destination-error-modal")
+);
+const errorMessage = document.getElementById("destination-error-message");
+
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -101,7 +114,36 @@ form.addEventListener("submit", async (event) => {
         return;
     }
 
-    if (await validateName()) {
-        form.submit();
+    submitButton.disabled = true;
+    spinner.classList.remove("d-none");
+
+    try {
+        if (!await validateName()) {
+            return;
+        }
+
+        const formData = new FormData(form);
+
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            window.location.href = data.detailUrl;
+        } else {
+            errorMessage.textContent = data.error;
+            errorModal.show();
+        }
+
+    } catch (error) {
+        errorMessage.textContent = "No se pudo guardar el destino";
+        errorModal.show();
+
+    } finally {
+        spinner.classList.add("d-none");
+        submitButton.disabled = false;
     }
 });

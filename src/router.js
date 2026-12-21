@@ -147,15 +147,18 @@ const createDestination = async (req, res) => {
 
     if (isEditing) {
         if (!ObjectId.isValid(req.params.id)) {
-            return renderNotice(res, 404, 'Destino no encontrado', 'No existe ese destino.', '/', 'Volver al inicio');
+            if (req.file) await fs.rm(req.file.path, { force: true });
+            return res.status(404).json({ error: 'Destino no encontrado' });
         }
 
         previousDestination = await travel.getDestination(req.params.id);
 
         if (!previousDestination) {
-            return renderNotice(res, 404, 'Destino no encontrado', 'No existe ese destino.', '/', 'Volver al inicio');
+            if (req.file) await fs.rm(req.file.path, { force: true });
+            return res.status(404).json({ error: 'Destino no encontrado' });
         }
     }
+
     const destination = {
         name: String(req.body.name || '').trim(),
         country: String(req.body.country || '').trim(),
@@ -164,6 +167,7 @@ const createDestination = async (req, res) => {
         recommendedSeason: String(req.body.recommendedSeason || ''),
         description: String(req.body.description || '').trim()
     };
+
     const errors = [];
 
     if (!destination.name) {
@@ -172,15 +176,14 @@ const createDestination = async (req, res) => {
         if (!/^\p{Lu}/u.test(destination.name)) {
             errors.push('El nombre debe comenzar con una letra mayúscula.');
         }
+
         const existingDestination = await travel.getDestinationByName(destination.name);
 
-        if (
-            existingDestination &&
-            existingDestination._id.toString() !== req.params.id
-        ) {
+        if (existingDestination &&
+            existingDestination._id.toString() !== req.params.id) {
             errors.push('Ya existe un destino con ese nombre.');
         }
-        }
+    }
 
     if (!destination.country) {
         errors.push('El país es obligatorio.');
@@ -203,6 +206,7 @@ const createDestination = async (req, res) => {
             errors.push('El continente debe tener entre 3 y 50 caracteres.');
         }
     }
+
     const validPriceRanges = ['economical', 'medium', 'high', 'luxury'];
     const validSeasons = ['winter', 'spring', 'summer', 'autumn'];
 
@@ -217,55 +221,45 @@ const createDestination = async (req, res) => {
     if (destination.description.length < 3 || destination.description.length > 500) {
         errors.push('La descripción debe tener entre 3 y 500 caracteres.');
     }
+
     if (!req.file && !isEditing) {
-    errors.push('Selecciona una imagen.');
+        errors.push('Selecciona una imagen.');
     }
 
     if (errors.length) {
         if (req.file) await fs.rm(req.file.path, { force: true });
-        return renderNotice(
-            res,
-            400,
-            isEditing ? 'No se pudo actualizar el destino' : 'No se pudo crear el destino',
-            errors.join(' '),
-            isEditing ? `/destinations/${req.params.id}/edit` : '/new_element.html',
-            'Volver al formulario'
-        );
+
+        return res.status(400).json({
+            error: errors.join(' ')
+        });
     }
 
     if (req.file) {
-    destination.imageFilename = req.file.filename;
-    destination.imageUrl = `/uploads/${req.file.filename}`;
-}
-
-if (isEditing) {
-    await travel.updateDestination(req.params.id, destination);
-
-    if (req.file && previousDestination.imageFilename) {
-        await fs.rm(
-            `${travel.UPLOADS_FOLDER}/${previousDestination.imageFilename}`,
-            { force: true }
-        );
+        destination.imageFilename = req.file.filename;
+        destination.imageUrl = `/uploads/${req.file.filename}`;
     }
 
-    return renderNotice(
-        res,
-        200,
-        'Destino actualizado',
-        'Los cambios se han guardado correctamente.',
-        '/',
-        'Volver al menú principal',
-        {
-            detailUrl: `/destinations/${req.params.id}`,
-            detailLabel: 'Volver al destino'
+    if (isEditing) {
+        await travel.updateDestination(req.params.id, destination);
+
+        if (req.file && previousDestination.imageFilename) {
+            await fs.rm(
+                `${travel.UPLOADS_FOLDER}/${previousDestination.imageFilename}`,
+                { force: true }
+            );
         }
-    );
-}
 
-destination.activities = [];
-const result = await travel.addDestination(destination);
+        return res.json({
+            detailUrl: `/destinations/${req.params.id}`
+        });
+    }
 
-res.redirect(303, `/destinations/${result.insertedId.toString()}/created`);
+    destination.activities = [];
+    const result = await travel.addDestination(destination);
+
+    return res.status(201).json({
+        detailUrl: `/destinations/${result.insertedId.toString()}`
+    });
 };
 
 router.post('/destinations/new', upload.single('image'), createDestination);
