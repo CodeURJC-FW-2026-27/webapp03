@@ -31,6 +31,17 @@ const priceRangeOptions = [
     { value: 'high', label: 'Alto' },
     { value: 'luxury', label: 'Lujo' }
 ];
+const destinationsPerPage = 6;
+
+const getDestinationFilters = (query) => {
+    const search = String(query.search || '').trim();
+    const priceRange = typeof query.priceRange === 'string'
+        && priceRangeOptions.some((option) => option.value === query.priceRange && option.value)
+        ? query.priceRange
+        : '';
+
+    return { search, priceRange };
+};
 
 const formatValue = (value) => {
     const normalized = String(value || '').toLocaleLowerCase('es');
@@ -74,20 +85,15 @@ const renderDestinationDetail = async (req, res) => {
 
 const renderIndex = async (req, res) => {
     const currentPage = Math.max(1, parseInt(req.query.page) || 1);
-    const search = String(req.query.search || '').trim();
-    const priceRange = typeof req.query.priceRange === 'string'
-        && priceRangeOptions.some((option) => option.value === req.query.priceRange && option.value)
-        ? req.query.priceRange
-        : '';
-    const limit = 6;
+    const { search, priceRange } = getDestinationFilters(req.query);
     const totalDestinations = await travel.countDestinations(search, priceRange);
-    const totalPages = Math.ceil(totalDestinations / limit);
-    const destinations = await travel.getDestinations(currentPage, limit, search, priceRange);
-    const filterParams = new URLSearchParams();
-    if (search) filterParams.set('search', search);
-    if (priceRange) filterParams.set('priceRange', priceRange);
-    const filterQuery = filterParams.toString();
-    const paginationQuery = filterQuery ? `&${filterQuery}` : '';
+    const totalPages = Math.ceil(totalDestinations / destinationsPerPage);
+    const destinations = await travel.getDestinations(
+        currentPage,
+        destinationsPerPage,
+        search,
+        priceRange
+    );
     const categories = priceRangeOptions.map((option) => {
         const categoryParams = new URLSearchParams();
         if (option.value) categoryParams.set('priceRange', option.value);
@@ -101,50 +107,80 @@ const renderIndex = async (req, res) => {
         };
     });
 
-    const pages = [];
-    for (let i = 1; i <= totalPages; i++) {
-        pages.push({
-            number: i,
-            numero: `${i}${paginationQuery}`,
-            active: i === currentPage
-        });
-    }
-
     res.render('index', {
         destinations: destinations.map(formatDestination),
         currentPage,
-        totalPages,
-        pages,
         categories,
         priceRange,
         search,
-        hasPrevious: currentPage > 1,
         hasNext: currentPage < totalPages,
-        previousPage: `${currentPage - 1}${paginationQuery}`,
-        nextPage: `${currentPage + 1}${paginationQuery}`
+        nextPage: currentPage + 1
     });
 };
 
 router.get('/', renderIndex);
 router.get('/index.html', renderIndex);
+router.get('/api/destinations', async (req, res, next) => {
+    const page = Number(req.query.page);
+    if (!Number.isInteger(page) || page < 1) {
+        return res.status(400).json({ error: 'La página solicitada no es válida.' });
+    }
+
+    const { search, priceRange } = getDestinationFilters(req.query);
+    const totalDestinations = await travel.countDestinations(search, priceRange);
+    const destinations = await travel.getDestinations(
+        page,
+        destinationsPerPage,
+        search,
+        priceRange
+    );
+
+    res.render('partials/destination_cards', {
+        destinations: destinations.map(formatDestination)
+    }, (error, html) => {
+        if (error) return next(error);
+
+        res.json({
+            html,
+            hasMore: page * destinationsPerPage < totalDestinations
+        });
+    });
+});
 
 router.get('/new_element.html', (_req, res) => res.render('new_element'));
+router.get('/api/destinations/check-name', async (req, res) => {
+    const name = String(req.query.name || '').trim();
+    const id = String(req.query.id || '');
+
+    const destination = await travel.getDestinationByName(name);
+
+    res.json({
+        exists: destination !== null &&
+            destination._id.toString() !== id
+    });
+});
 
 const createDestination = async (req, res) => {
     const isEditing = req.params.id !== undefined;
+    const shouldRemoveExistingImage = isEditing &&
+        !req.file &&
+        req.body.removeImage === 'true';
     let previousDestination = null;
 
     if (isEditing) {
         if (!ObjectId.isValid(req.params.id)) {
-            return renderNotice(res, 404, 'Destino no encontrado', 'No existe ese destino.', '/', 'Volver al inicio');
+            if (req.file) await fs.rm(req.file.path, { force: true });
+            return res.status(404).json({ error: 'Destino no encontrado' });
         }
 
         previousDestination = await travel.getDestination(req.params.id);
 
         if (!previousDestination) {
-            return renderNotice(res, 404, 'Destino no encontrado', 'No existe ese destino.', '/', 'Volver al inicio');
+            if (req.file) await fs.rm(req.file.path, { force: true });
+            return res.status(404).json({ error: 'Destino no encontrado' });
         }
     }
+
     const destination = {
         name: String(req.body.name || '').trim(),
         country: String(req.body.country || '').trim(),
@@ -153,6 +189,7 @@ const createDestination = async (req, res) => {
         recommendedSeason: String(req.body.recommendedSeason || ''),
         description: String(req.body.description || '').trim()
     };
+
     const errors = [];
 
     if (!destination.name) {
@@ -161,15 +198,14 @@ const createDestination = async (req, res) => {
         if (!/^\p{Lu}/u.test(destination.name)) {
             errors.push('El nombre debe comenzar con una letra mayúscula.');
         }
+
         const existingDestination = await travel.getDestinationByName(destination.name);
 
-        if (
-            existingDestination &&
-            existingDestination._id.toString() !== req.params.id
-        ) {
+        if (existingDestination &&
+            existingDestination._id.toString() !== req.params.id) {
             errors.push('Ya existe un destino con ese nombre.');
         }
-        }
+    }
 
     if (!destination.country) {
         errors.push('El país es obligatorio.');
@@ -192,6 +228,7 @@ const createDestination = async (req, res) => {
             errors.push('El continente debe tener entre 3 y 50 caracteres.');
         }
     }
+
     const validPriceRanges = ['economical', 'medium', 'high', 'luxury'];
     const validSeasons = ['winter', 'spring', 'summer', 'autumn'];
 
@@ -206,55 +243,48 @@ const createDestination = async (req, res) => {
     if (destination.description.length < 3 || destination.description.length > 500) {
         errors.push('La descripción debe tener entre 3 y 500 caracteres.');
     }
+
     if (!req.file && !isEditing) {
-    errors.push('Selecciona una imagen.');
+        errors.push('Selecciona una imagen.');
     }
 
     if (errors.length) {
         if (req.file) await fs.rm(req.file.path, { force: true });
-        return renderNotice(
-            res,
-            400,
-            isEditing ? 'No se pudo actualizar el destino' : 'No se pudo crear el destino',
-            errors.join(' '),
-            isEditing ? `/destinations/${req.params.id}/edit` : '/new_element.html',
-            'Volver al formulario'
-        );
+
+        return res.status(400).json({
+            error: errors.join(' ')
+        });
     }
 
     if (req.file) {
-    destination.imageFilename = req.file.filename;
-    destination.imageUrl = `/uploads/${req.file.filename}`;
-}
-
-if (isEditing) {
-    await travel.updateDestination(req.params.id, destination);
-
-    if (req.file && previousDestination.imageFilename) {
-        await fs.rm(
-            `${travel.UPLOADS_FOLDER}/${previousDestination.imageFilename}`,
-            { force: true }
-        );
+        destination.imageFilename = req.file.filename;
+        destination.imageUrl = `/uploads/${req.file.filename}`;
+    } else if (shouldRemoveExistingImage) {
+        destination.imageFilename = '';
+        destination.imageUrl = '';
     }
 
-    return renderNotice(
-        res,
-        200,
-        'Destino actualizado',
-        'Los cambios se han guardado correctamente.',
-        '/',
-        'Volver al menú principal',
-        {
-            detailUrl: `/destinations/${req.params.id}`,
-            detailLabel: 'Volver al destino'
+    if (isEditing) {
+        await travel.updateDestination(req.params.id, destination);
+
+        if ((req.file || shouldRemoveExistingImage) && previousDestination.imageFilename) {
+            await fs.rm(
+                `${travel.UPLOADS_FOLDER}/${previousDestination.imageFilename}`,
+                { force: true }
+            );
         }
-    );
-}
 
-destination.activities = [];
-const result = await travel.addDestination(destination);
+        return res.json({
+            detailUrl: `/destinations/${req.params.id}`
+        });
+    }
 
-res.redirect(303, `/destinations/${result.insertedId.toString()}/created`);
+    destination.activities = [];
+    const result = await travel.addDestination(destination);
+
+    return res.status(201).json({
+        detailUrl: `/destinations/${result.insertedId.toString()}`
+    });
 };
 
 router.post('/destinations/new', upload.single('image'), createDestination);
@@ -529,31 +559,25 @@ router.post('/destinations/:id/activities/:activityId/delete', async (req, res) 
     const { id, activityId } = req.params;
 
     if (!ObjectId.isValid(id) || !ObjectId.isValid(activityId)) {
-        return renderNotice(
-            res, 404, 'Actividad no encontrada',
-            'Los identificadores no son válidos.',
-            '/', 'Volver al inicio'
-        );
+        return res.status(404).json({
+            error: 'Los identificadores no son válidos.'
+        });
     }
 
     const activity = await travel.getActivity(id, activityId);
 
     if (!activity) {
-        return renderNotice(
-            res, 404, 'Actividad no encontrada',
-            'No existe esa actividad en este destino.',
-            '/', 'Volver al inicio'
-        );
+        return res.status(404).json({
+            error: 'No existe esa actividad en este destino.'
+        });
     }
 
     const result = await travel.deleteActivity(id, activityId);
 
     if (result.modifiedCount === 0) {
-        return renderNotice(
-            res, 404, 'Actividad no encontrada',
-            'La actividad ya no está disponible.',
-            `/destinations/${id}`, 'Volver al destino'
-        );
+        return res.status(404).json({
+            error: 'La actividad ya no está disponible.'
+        });
     }
 
     if (activity.imageFilename) {
@@ -563,14 +587,7 @@ router.post('/destinations/:id/activities/:activityId/delete', async (req, res) 
         );
     }
 
-    return renderNotice(
-        res,
-        200,
-        'Actividad eliminada',
-        'La actividad se ha eliminado correctamente.',
-        `/destinations/${id}`,
-        'Volver al destino'
-    );
+    return res.sendStatus(204);
 });
 
 router.get('/destinations/:id/activities/:activityId/edit', async (req, res) => {

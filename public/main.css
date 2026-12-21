@@ -665,7 +665,7 @@ h6 {
   inset: 0;
   width: 50%;
   height: 100%;
-  transition: all 0.3s ease 0s;
+  transition: all 0.2s ease 0s;
   z-index: -1;
 }
 
@@ -680,7 +680,7 @@ h6 {
   margin: auto;
   width: 1px;
   height: 280px;
-  transition: all 0.8s ease 0s;
+  transition: all 0.2s ease 0s;
 }
 
 #preloader .line:before {
@@ -692,7 +692,7 @@ h6 {
   width: 1px;
   height: 0%;
   transform: translateY(-50%);
-  animation: lineincrease 1000ms ease-in-out 0s forwards;
+  animation: lineincrease 300ms ease-in-out 0s forwards;
 }
 
 #preloader .line:after {
@@ -704,8 +704,8 @@ h6 {
   width: 1px;
   height: 100%;
   transform: translateY(-100%);
-  animation: linemove 1200ms linear 0s infinite;
-  animation-delay: 2000ms;
+  animation: linemove 500ms linear 0s infinite;
+  animation-delay: 0s;
 }
 
 #preloader.loaded .line {
@@ -719,7 +719,7 @@ h6 {
 
 #preloader.loaded:before,
 #preloader.loaded:after {
-  animation: preloaderfinish 300ms ease-in-out 500ms forwards;
+  animation: preloaderfinish 350ms ease-in-out 0s forwards;
 }
 
 @keyframes lineincrease {
@@ -744,7 +744,7 @@ h6 {
 
 @keyframes preloaderfinish {
   0% {
-    width: 5 0%;
+    width: 50%;
   }
 
   100% {

@@ -9,6 +9,97 @@
 (function() {
   "use strict";
 
+  const destinationList = document.querySelector('#destination-list');
+  if (destinationList) {
+    const status = document.querySelector('#destination-load-status');
+    let nextPage = Number(destinationList.dataset.currentPage) + 1;
+    let hasMore = destinationList.dataset.hasMore === 'true';
+    let isLoading = false;
+
+    async function loadNextPage() {
+      if (isLoading || !hasMore) return;
+
+      isLoading = true;
+      let shouldCheckScrollPosition = false;
+      status.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Cargando destinos...';
+
+      const params = new URLSearchParams({
+        page: nextPage,
+        search: destinationList.dataset.search,
+        priceRange: destinationList.dataset.priceRange
+      });
+
+      try {
+        const response = await fetch(`/api/destinations?${params}`);
+        if (!response.ok) {
+          throw new Error(`Error del servidor (${response.status})`);
+        }
+
+        const result = await response.json();
+        destinationList.insertAdjacentHTML('beforeend', result.html);
+        nextPage++;
+        hasMore = result.hasMore;
+        destinationList.dataset.hasMore = String(hasMore);
+        shouldCheckScrollPosition = true;
+        status.textContent = hasMore ? '' : 'No hay más destinos.';
+      } catch (error) {
+        console.error('No se pudieron cargar más destinos:', error);
+        status.textContent = 'No se pudieron cargar más destinos.';
+      } finally {
+        isLoading = false;
+        if (shouldCheckScrollPosition) checkScrollPosition();
+      }
+    }
+
+    function checkScrollPosition() {
+      const nearPageEnd = window.innerHeight + window.scrollY
+        >= document.documentElement.scrollHeight - 300;
+      if (nearPageEnd) loadNextPage();
+    }
+
+    window.addEventListener('scroll', checkScrollPosition);
+    checkScrollPosition();
+  }
+
+  document.querySelectorAll('.activity-delete-form').forEach(form => {
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+
+      const button = form.querySelector('button[type="submit"]');
+      const spinner = form.querySelector('.activity-delete-spinner');
+      button.disabled = true;
+      spinner.classList.remove('d-none');
+
+      setTimeout(async () => {
+        try {
+          const response = await fetch(form.action, { method: 'POST' });
+
+          if (!response.ok) {
+            let message = `Error del servidor (${response.status})`;
+            if (response.headers.get('content-type')?.includes('application/json')) {
+              const error = await response.json();
+              message = error.error || message;
+            }
+            throw new Error(message);
+          }
+
+          form.closest('.activity-item').remove();
+        } catch (error) {
+          console.error('No se pudo borrar la actividad:', error);
+          document.getElementById('activity-delete-error-message').textContent =
+            error.message || 'No se pudo borrar la actividad.';
+
+          bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('activity-delete-error-modal')
+          ).show();
+        } finally {
+          button.disabled = false;
+          spinner.classList.add('d-none');
+        }
+      }, 1000);
+    });
+  });
+
   /**
    * Apply .scrolled class to the body as the page is scrolled down
    */
@@ -64,12 +155,10 @@
   const preloader = document.querySelector('#preloader');
   if (preloader) {
     window.addEventListener('load', () => {
-      setTimeout(() => {
-        preloader.classList.add('loaded');
-      }, 1000);
+      preloader.classList.add('loaded');
       setTimeout(() => {
         preloader.remove();
-      }, 2000);
+      }, 450);
     });
   }
 
