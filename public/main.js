@@ -62,7 +62,7 @@
   }
 
   document.querySelectorAll('.activity-delete-form').forEach(form => {
-    form.addEventListener('submit', async event => {
+    form.addEventListener('submit', event => {
       event.preventDefault();
 
       const button = form.querySelector('button[type="submit"]');
@@ -70,31 +70,33 @@
       button.disabled = true;
       spinner.classList.remove('d-none');
 
-      try {
-        const response = await fetch(form.action, { method: 'POST' });
+      setTimeout(async () => {
+        try {
+          const response = await fetch(form.action, { method: 'POST' });
 
-        if (!response.ok) {
-          let message = `Error del servidor (${response.status})`;
-          if (response.headers.get('content-type')?.includes('application/json')) {
-            const error = await response.json();
-            message = error.error || message;
+          if (!response.ok) {
+            let message = `Error del servidor (${response.status})`;
+            if (response.headers.get('content-type')?.includes('application/json')) {
+              const error = await response.json();
+              message = error.error || message;
+            }
+            throw new Error(message);
           }
-          throw new Error(message);
+
+          form.closest('.activity-item').remove();
+        } catch (error) {
+          console.error('No se pudo borrar la actividad:', error);
+          document.getElementById('activity-delete-error-message').textContent =
+            error.message || 'No se pudo borrar la actividad.';
+
+          bootstrap.Modal.getOrCreateInstance(
+            document.getElementById('activity-delete-error-modal')
+          ).show();
+        } finally {
+          button.disabled = false;
+          spinner.classList.add('d-none');
         }
-
-        form.closest('.activity-item').remove();
-      } catch (error) {
-        console.error('No se pudo borrar la actividad:', error);
-        document.getElementById('activity-delete-error-message').textContent =
-          error.message || 'No se pudo borrar la actividad.';
-
-        bootstrap.Modal.getOrCreateInstance(
-          document.getElementById('activity-delete-error-modal')
-        ).show();
-      } finally {
-        button.disabled = false;
-        spinner.classList.add('d-none');
-      }
+      }, 1000);
     });
   });
 
