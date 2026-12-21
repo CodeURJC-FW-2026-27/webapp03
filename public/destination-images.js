@@ -2,6 +2,7 @@ const imageInput = document.getElementById("image-input");
 const imagePreview = document.getElementById("image-preview");
 const previewContainer = document.getElementById("image-preview-container");
 const removeImage = document.getElementById("remove-image");
+const removeExistingImage = document.getElementById("remove-existing-image");
 const dropZone = document.getElementById("image-drop-zone");
 
 let previewUrl = "";
@@ -32,6 +33,13 @@ removeImage.addEventListener("click", () => {
     imageInput.value = "";
     updateImagePreview();
 });
+
+if (removeExistingImage) {
+    removeExistingImage.addEventListener("click", () => {
+        document.getElementById("existing-image-container").classList.add("d-none");
+        document.getElementById("remove-existing-image-input").value = "true";
+    });
+}
 
 dropZone.addEventListener("dragover", (event) => {
     event.preventDefault();

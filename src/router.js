@@ -162,6 +162,9 @@ router.get('/api/destinations/check-name', async (req, res) => {
 
 const createDestination = async (req, res) => {
     const isEditing = req.params.id !== undefined;
+    const shouldRemoveExistingImage = isEditing &&
+        !req.file &&
+        req.body.removeImage === 'true';
     let previousDestination = null;
 
     if (isEditing) {
@@ -256,12 +259,15 @@ const createDestination = async (req, res) => {
     if (req.file) {
         destination.imageFilename = req.file.filename;
         destination.imageUrl = `/uploads/${req.file.filename}`;
+    } else if (shouldRemoveExistingImage) {
+        destination.imageFilename = '';
+        destination.imageUrl = '';
     }
 
     if (isEditing) {
         await travel.updateDestination(req.params.id, destination);
 
-        if (req.file && previousDestination.imageFilename) {
+        if ((req.file || shouldRemoveExistingImage) && previousDestination.imageFilename) {
             await fs.rm(
                 `${travel.UPLOADS_FOLDER}/${previousDestination.imageFilename}`,
                 { force: true }
