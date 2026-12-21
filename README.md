@@ -219,3 +219,113 @@ Me he ocupado de la configuración inicial del proyecto, copiando el código de 
 3. [detail_page.html](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/views/detail_page.html)
 4. [edit_activity.html](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/views/edit_activity.html)
 5. [activity_form.html](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/views/partials/activity_form.html)
+
+# Práctica 3 (PROVISIONAL, falta revisarlo una vez acabemos la práctica 3)
+
+## Instrucciones de ejecución
+
+### Requisitos
+* Node.js 20 o superior.
+* MongoDB Server 6 o superior, ejecutándose en `localhost:27017`.
+* MongoDB Compass es recomendable, pero opcional: permite conectarse al servidor y explorar la base de datos mediante una interfaz gráfica.
+
+### Instalación y ejecución
+Clonar el repositorio, instalar las dependencias y arrancar la aplicación:
+
+```bash
+git clone https://github.com/CodeURJC-FW-2026-27/webapp03.git
+cd webapp03
+npm install
+npm start
+```
+
+No hay un paso de compilación adicional. La aplicación estará disponible en [http://localhost:3000](http://localhost:3000). Al arrancar, se cargan los datos de ejemplo si la base de datos está vacía y se copian las imágenes de `data/images` a `uploads`.
+
+Durante el desarrollo también se puede usar `npm run watch` para reiniciar la aplicación al cambiar ficheros JavaScript, HTML o CSS.
+
+## Descripción de ficheros
+
+### Servidor y datos
+* `src/app.js`: configura Express, las vistas, las rutas y los recursos estáticos.
+* `src/router.js`: define las rutas, procesa y valida los formularios, y responde a las operaciones AJAX.
+* `src/travel.js`: operaciones de lectura y escritura de destinos y actividades en MongoDB.
+* `src/load_data.js`: carga los datos de ejemplo si la colección está vacía, prepara los identificadores de actividades y copia las imágenes de ejemplo a `uploads`.
+* `data/data.json` y `data/images/`: destinos e imágenes de ejemplo.
+* `uploads/`: directorio donde se guardan las imágenes subidas por los usuarios; se crea al iniciar la aplicación.
+* `package.json` y `package-lock.json`: dependencias y comandos de ejecución.
+
+### Vistas
+* `views/index.html`: página principal, filtros y carga inicial de destinos.
+* `views/partials/destination_cards.html`: parcial reutilizado para mostrar las tarjetas iniciales y las que carga el scroll infinito.
+* `views/detail_page.html`: detalle del destino, actividades y controles asociados.
+* `views/new_element.html`: formulario compartido para crear y editar destinos, con validación, previsualización, zona de arrastre y gestión de imágenes.
+* `views/edit_activity.html` y `views/partials/activity_form.html`: página y formulario de edición de actividades.
+* `views/notice.html`: página de avisos de éxito y error.
+* `views/partials/site_header.html` y `views/partials/site_footer.html`: cabecera y pie compartidos.
+
+### Cliente y recursos estáticos
+* `public/main.js`: comportamiento general de la interfaz, incluido el scroll infinito, operaciones AJAX de borrado y preloader.
+* `public/destination-form.js`: validación del formulario de destino, comprobación AJAX del nombre, envío AJAX, spinner y modal de error.
+* `public/destination-images.js`: previsualización, eliminación de imágenes seleccionadas o existentes y arrastre de imágenes al formulario.
+* `public/main.css`: estilos de la aplicación y animaciones, incluido el preloader.
+* `public/assets/`: Bootstrap, iconos, Swiper y demás recursos estáticos.
+
+## Vídeo demostrativo
+
+* **YouTube (mínimo 1 minuto):** [Enlace al vídeo de la Práctica 3](URL_DEL_VIDEO_P3)
+
+## Participación de miembros
+
+### 👤 Adrián Varea Fernández (`@blodresg`)
+
+**Tareas realizadas:**
+
+**5 commits más significativos**
+1. [Descripción del commit](URL_DEL_COMMIT_1)
+2. [Descripción del commit](URL_DEL_COMMIT_2)
+3. [Descripción del commit](URL_DEL_COMMIT_3)
+4. [Descripción del commit](URL_DEL_COMMIT_4)
+5. [Descripción del commit](URL_DEL_COMMIT_5)
+
+**5 ficheros principales**
+1. [Nombre del fichero](URL_DEL_FICHERO_1)
+2. [Nombre del fichero](URL_DEL_FICHERO_2)
+3. [Nombre del fichero](URL_DEL_FICHERO_3)
+4. [Nombre del fichero](URL_DEL_FICHERO_4)
+5. [Nombre del fichero](URL_DEL_FICHERO_5)
+
+### 👤 Salvador Barquilla Cedillo (`@SalvaB14`)
+
+**Tareas realizadas:**
+
+**5 commits más significativos**
+1. [Descripción del commit](URL_DEL_COMMIT_1)
+2. [Descripción del commit](URL_DEL_COMMIT_2)
+3. [Descripción del commit](URL_DEL_COMMIT_3)
+4. [Descripción del commit](URL_DEL_COMMIT_4)
+5. [Descripción del commit](URL_DEL_COMMIT_5)
+
+**5 ficheros principales**
+1. [Nombre del fichero](URL_DEL_FICHERO_1)
+2. [Nombre del fichero](URL_DEL_FICHERO_2)
+3. [Nombre del fichero](URL_DEL_FICHERO_3)
+4. [Nombre del fichero](URL_DEL_FICHERO_4)
+5. [Nombre del fichero](URL_DEL_FICHERO_5)
+
+### 👤 Sergio Abueitah Cantero (`@SergioAbueitah`)
+
+**Tareas realizadas:**
+
+**5 commits más significativos**
+1. [Descripción del commit](URL_DEL_COMMIT_1)
+2. [Descripción del commit](URL_DEL_COMMIT_2)
+3. [Descripción del commit](URL_DEL_COMMIT_3)
+4. [Descripción del commit](URL_DEL_COMMIT_4)
+5. [Descripción del commit](URL_DEL_COMMIT_5)
+
+**5 ficheros principales**
+1. [Nombre del fichero](URL_DEL_FICHERO_1)
+2. [Nombre del fichero](URL_DEL_FICHERO_2)
+3. [Nombre del fichero](URL_DEL_FICHERO_3)
+4. [Nombre del fichero](URL_DEL_FICHERO_4)
+5. [Nombre del fichero](URL_DEL_FICHERO_5)
