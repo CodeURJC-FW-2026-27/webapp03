@@ -425,6 +425,17 @@ if (!destination) {
         }
     }
 
+    if (req.file &&
+        (!req.file.mimetype || !req.file.mimetype.startsWith('image/'))) {
+        await fs.rm(req.file.path, { force: true });
+        return res.status(400).json({
+            message: "Revisa los errores del formulario.",
+            fieldErrors: {
+                image: "Selecciona un archivo de imagen valido."
+            }
+        });
+    }
+
     const removeExistingImage = req.body.removeImage === 'true';
     const activity = {
     _id: isEditing ? previousActivity._id : new ObjectId(),

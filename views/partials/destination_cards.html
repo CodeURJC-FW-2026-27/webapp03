@@ -3,9 +3,10 @@
   <article class="gallery-item destination-card h-100">
     <a href="/destinations/{{_id}}" class="destination-image">
       {{#imageUrl}}<img src="{{imageUrl}}" class="img-fluid" alt="Destino {{name}}">{{/imageUrl}}
+      {{^imageUrl}}<span class="destination-image-placeholder" aria-hidden="true"></span>{{/imageUrl}}
     </a>
     <div class="destination-info">
-      <h2>{{name}}</h2>
+      <h2><a href="/destinations/{{_id}}" class="text-reset text-decoration-none">{{name}}</a></h2>
       <p class="destination-price mb-0">Rango de precio <span>{{priceRange}}</span></p>
     </div>
   </article>

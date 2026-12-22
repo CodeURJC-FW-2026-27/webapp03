@@ -1064,11 +1064,19 @@ section,
   overflow: hidden;
 }
 
-.gallery .destination-image img {
+.gallery .destination-image img,
+.gallery .destination-image-placeholder {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
+}
+
+.gallery .destination-image img {
   object-fit: cover;
+}
+
+.gallery .destination-image-placeholder {
+  background: var(--surface-color);
 }
 
 .gallery .destination-card:hover img,

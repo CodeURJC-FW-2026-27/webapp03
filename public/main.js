@@ -406,6 +406,11 @@ if (activityForm) {
                 field.setCustomValidity("Este campo es obligatorio.");
             }
 
+            if (field.type === "file" && field.files.length > 0 &&
+                !field.files[0].type.startsWith("image/")) {
+                field.setCustomValidity("Selecciona un archivo de imagen valido.");
+            }
+
             if (field.type === "number" && field.value !== "" &&
                 (!Number.isFinite(Number(field.value)) || Number(field.value) < 0)) {
                 field.setCustomValidity("Introduce un número válido igual o superior a cero.");
@@ -526,6 +531,15 @@ document.addEventListener("click", function(event) {
     const form = activityForm.cloneNode(true);
     form.removeAttribute("id");
     form.classList.add("activity-inline-edit");
+
+    form.classList.remove("was-validated");
+    form.querySelectorAll("input, select, textarea").forEach(field => {
+        field.classList.remove("is-invalid");
+        field.setCustomValidity("");
+    });
+    form.querySelectorAll(".invalid-feedback").forEach(feedback => {
+        feedback.textContent = "";
+    });
 
     form.querySelectorAll("[id]").forEach(element => element.removeAttribute("id"));
 
@@ -678,6 +692,11 @@ document.addEventListener("submit", async function(event) {
 
         if (field.required && !field.value.trim()) {
             field.setCustomValidity("Este campo es obligatorio.");
+        }
+
+        if (field.type === "file" && field.files.length > 0 &&
+            !field.files[0].type.startsWith("image/")) {
+            field.setCustomValidity("Selecciona un archivo de imagen valido.");
         }
 
         if (field.type === "number" && field.value !== "" &&
