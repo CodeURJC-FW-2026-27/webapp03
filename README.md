@@ -220,7 +220,7 @@ Me he ocupado de la configuración inicial del proyecto, copiando el código de 
 4. [edit_activity.html](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/views/edit_activity.html)
 5. [activity_form.html](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/views/partials/activity_form.html)
 
-# Práctica 3 (PROVISIONAL, falta revisarlo una vez acabemos la práctica 3)
+# Práctica 3
 
 ## Instrucciones de ejecución
 
@@ -259,7 +259,7 @@ Durante el desarrollo también se puede usar `npm run watch` para reiniciar la a
 * `views/partials/destination_cards.html`: parcial reutilizado para mostrar las tarjetas iniciales y las que carga el scroll infinito.
 * `views/detail_page.html`: detalle del destino, actividades y controles asociados.
 * `views/new_element.html`: formulario compartido para crear y editar destinos, con validación, previsualización, zona de arrastre y gestión de imágenes.
-* `views/edit_activity.html` y `views/partials/activity_form.html`: página y formulario de edición de actividades.
+* `views/partials/activity_form.html`: formulario reutilizado para crear y editar actividades.
 * `views/notice.html`: página de avisos de éxito y error.
 * `views/partials/site_header.html` y `views/partials/site_footer.html`: cabecera y pie compartidos.
 
