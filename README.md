@@ -197,11 +197,11 @@ Me he ocupado de la configuración inicial del proyecto, copiando el código de 
 3. [Cambio de idioma de comentarios](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/fc09bb8835a76717ef466101c0b75455e61eb2a4)
 
 **5 ficheros principales**
-1. [`index.html`](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/views/index.html)
-2. [`router.js`](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/src/router.js)
-3. [`travel.js`](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/src/travel.js)
-4. [`main.css`](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/public/main.css)
-5. [`.gitignore`](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/.gitignore)
+1. [index.html](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/views/index.html)
+2. [router.js](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/src/router.js)
+3. [travel.js](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/src/travel.js)
+4. [main.css](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/public/main.css)
+5. [.gitignore](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/.gitignore)
 
 ### 👤 Sergio Abueitah Cantero (`@SergioAbueitah`)
 
@@ -298,20 +298,21 @@ Me he encargado de hacer el scroll infinito, añadir datos de prueba para tener 
 ### 👤 Salvador Barquilla Cedillo (`@SalvaB14`)
 
 **Tareas realizadas:**
+He modificado la creación y edición de actividades mediante AJAX, incorporando validaciones, modales Bootstrap para mostrar errores y actualización de datos sin recargar la página. Además, he integrado la edición en la página de detalle y añadido una ventana de confirmación para eliminar destinos.
 
 **5 commits más significativos**
-1. [Descripción del commit](URL_DEL_COMMIT_1)
-2. [Descripción del commit](URL_DEL_COMMIT_2)
-3. [Descripción del commit](URL_DEL_COMMIT_3)
-4. [Descripción del commit](URL_DEL_COMMIT_4)
-5. [Descripción del commit](URL_DEL_COMMIT_5)
+1. [Modificación de añadir nueva actividad](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/69fb7e3ce48a7ff73063f56da68d362acfe11f3d)
+2. [Modificacion de edición de actividad](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/3249fadc9ffa05f5bb68fcf1428510ffb261b246)
+3. [Ventana de confirmación de borrado de actividad (ahora con uso de modales de bootstrap)](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/c429a09343d890a77a4d4ecbcf0dd9687b85397a)
+4. [Ventana de confirmación de borrado de actividad (aún sin completar)](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/86e1371fe614d3cd5e5a21a906f5563565872fec)
+5. [Ventana de confirmación de borrado de actividad no definitiva(aún con muchos errores)](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/7bfb7b413b0b57474e67fc60548edc2ac9ede82e)
 
 **5 ficheros principales**
-1. [Nombre del fichero](URL_DEL_FICHERO_1)
-2. [Nombre del fichero](URL_DEL_FICHERO_2)
-3. [Nombre del fichero](URL_DEL_FICHERO_3)
-4. [Nombre del fichero](URL_DEL_FICHERO_4)
-5. [Nombre del fichero](URL_DEL_FICHERO_5)
+1. [main.js](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/public/main.js)
+2. [detail_page.html](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/views/detail_page.html)
+3. [activity_form.html](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/views/partials/activity_form.html)
+4. [router.js](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/src/router.js)
+5. [main.css](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/public/main.css)
 
 ### 👤 Sergio Abueitah Cantero (`@SergioAbueitah`)
 
