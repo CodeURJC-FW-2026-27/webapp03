@@ -41,7 +41,7 @@
         hasMore = result.hasMore;
         destinationList.dataset.hasMore = String(hasMore);
         shouldCheckScrollPosition = true;
-        status.textContent = hasMore ? '' : 'No hay más destinos.';
+        status.textContent = '';
       } catch (error) {
         console.error('No se pudieron cargar más destinos:', error);
         status.textContent = 'No se pudieron cargar más destinos.';
