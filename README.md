@@ -314,18 +314,24 @@ Durante el desarrollo también se puede usar `npm run watch` para reiniciar la a
 
 ### 👤 Sergio Abueitah Cantero (`@SergioAbueitah`)
 
-**Tareas realizadas:**
+#### Descripción de Tareas Realizadas
+Me he encargado de la parte de creación y edición de destinos.
+He realizado la validación del formulario, mostrando los errores
+debajo de cada campo, y la comprobación en tiempo real de ciudades
+repetidas. También he implementado el envío del
+formulario sin recargar la página, el modal de errores, el spinner
+de carga y la previsualización, selección y arrastre de imágenes.
 
 **5 commits más significativos**
-1. [Descripción del commit](URL_DEL_COMMIT_1)
-2. [Descripción del commit](URL_DEL_COMMIT_2)
-3. [Descripción del commit](URL_DEL_COMMIT_3)
-4. [Descripción del commit](URL_DEL_COMMIT_4)
-5. [Descripción del commit](URL_DEL_COMMIT_5)
+1. [Validación del formulario con errores debajo de cada campo](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/91238863dea7f64011f58e6955629a22fb5529d7)
+2. [Comprobación mensaje de error de ciudades repetidas](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/f006211fc0744421a6a188e4f585162f730f7519)
+3. [Envío del formulario con AJAX, modal de errores y spinner](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/3dbc6c8aa4eef7bf0dcbf89ba81c880c635ade73)
+4. [Previsualización y uso de imágenes del formulario](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/5ccb48ed691a793dcc9e64532f82cd1abcda247d)
+5. [Corrección del modal de errores](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/91c90eb5cf14f61be5be222ebaf00c351c181927)
 
 **5 ficheros principales**
-1. [Nombre del fichero](URL_DEL_FICHERO_1)
-2. [Nombre del fichero](URL_DEL_FICHERO_2)
-3. [Nombre del fichero](URL_DEL_FICHERO_3)
-4. [Nombre del fichero](URL_DEL_FICHERO_4)
-5. [Nombre del fichero](URL_DEL_FICHERO_5)
+1. [new_element.html](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/views/new_element.html)
+2. [destination-form.js](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/public/destination-form.js)
+3. [destination-images.js](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/public/destination-images.js)
+4. [router.js](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/src/router.js)
+5. [travel.js](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/src/travel.js)
