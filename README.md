@@ -298,6 +298,7 @@ Me he encargado de hacer el scroll infinito, añadir datos de prueba para tener 
 ### 👤 Salvador Barquilla Cedillo (`@SalvaB14`)
 
 **Tareas realizadas:**
+He modificado la creación y edición de actividades mediante AJAX, incorporando validaciones, modales Bootstrap para mostrar errores y actualización de datos sin recargar la página. Además, he integrado la edición en la página de detalle y añadido una ventana de confirmación para eliminar destinos.
 
 **5 commits más significativos**
 1. [Modificación de añadir nueva actividad](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/69fb7e3ce48a7ff73063f56da68d362acfe11f3d)
