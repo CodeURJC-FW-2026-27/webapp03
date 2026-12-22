@@ -279,20 +279,21 @@ Durante el desarrollo también se puede usar `npm run watch` para reiniciar la a
 ### 👤 Adrián Varea Fernández (`@blodresg`)
 
 **Tareas realizadas:**
+Me he encargado de hacer el scroll infinito, añadir datos de prueba para tener suficientes, borrar las actividades y otros ajustes y ayudas al resto del grupo. He realizado algunos arreglos de errores y mejoras de la usabilidad de animaciones y cargas. Además, he hecho ajustes en las imágenes de los formularios.
 
 **5 commits más significativos**
-1. [Descripción del commit](URL_DEL_COMMIT_1)
-2. [Descripción del commit](URL_DEL_COMMIT_2)
-3. [Descripción del commit](URL_DEL_COMMIT_3)
-4. [Descripción del commit](URL_DEL_COMMIT_4)
-5. [Descripción del commit](URL_DEL_COMMIT_5)
+1. [Scroll infinito y datos de demo](https://github.com/CodeURJC-FW-2026-27/webapp03/commit/2a895e9db31199634e46671ce66071e030ea3a06)
+2. [Borrado de actividades](https://github.com/CodeURJC-FW-2026-27/webapp03/cf3788f7cf22770edf85ce1bada8146377ab4fb9)
+3. [Borrado de imagen en formulario de edición](https://github.com/CodeURJC-FW-2026-27/webapp03/8406c516560af70b258e436584dd38235f0e5ed5)
+4. [Corrección de errores](https://github.com/CodeURJC-FW-2026-27/webapp03/85e839cb18bada8624de966c06553a47987cd720)
+5. [Espera simulada para ver el spinner](https://github.com/CodeURJC-FW-2026-27/webapp03/7a8d824e5d1c2e7da0f31ead0d1aef0b19da9c5b)
 
 **5 ficheros principales**
-1. [Nombre del fichero](URL_DEL_FICHERO_1)
-2. [Nombre del fichero](URL_DEL_FICHERO_2)
-3. [Nombre del fichero](URL_DEL_FICHERO_3)
-4. [Nombre del fichero](URL_DEL_FICHERO_4)
-5. [Nombre del fichero](URL_DEL_FICHERO_5)
+1. [router.js](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/src/router.js)
+2. [main.js](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/public/main.js)
+3. [data.json](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/data/data.json)
+4. [detail_page.html](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/views/detail_page.html)
+5. [index.html](https://github.com/CodeURJC-FW-2026-27/webapp03/blob/main/views/index.html)
 
 ### 👤 Salvador Barquilla Cedillo (`@SalvaB14`)
 
