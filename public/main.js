@@ -61,7 +61,7 @@
     checkScrollPosition();
   }
 
-  document.addEventListener('submit', event => {
+  document.addEventListener('submit', async event => {
     if (!(event.target instanceof HTMLFormElement) ||
         !event.target.matches('.activity-delete-form')) return;
 
@@ -72,49 +72,47 @@
     button.disabled = true;
     spinner.classList.remove('d-none');
 
-    setTimeout(async () => {
-      try {
-        const response = await fetch(form.action, { method: 'POST' });
+    try {
+      const response = await fetch(form.action, { method: 'POST' });
 
-        if (!response.ok) {
-          let message = `Error del servidor (${response.status})`;
-          if (response.headers.get('content-type')?.includes('application/json')) {
-            const error = await response.json();
-            message = error.error || message;
-          }
-          throw new Error(message);
+      if (!response.ok) {
+        let message = `Error del servidor (${response.status})`;
+        if (response.headers.get('content-type')?.includes('application/json')) {
+          const error = await response.json();
+          message = error.error || message;
         }
-
-        const activity = form.closest('.activity-item');
-        const activitiesList = form.closest('#activities-list');
-        if (!activity || !activitiesList) {
-          throw new Error('No se pudo actualizar la lista de actividades.');
-        }
-
-        activity.remove();
-        if (!activitiesList.querySelector('.activity-item')) {
-          let noActivitiesMessage = document.getElementById('no-activities-message');
-          if (!noActivitiesMessage) {
-            noActivitiesMessage = document.createElement('p');
-            noActivitiesMessage.id = 'no-activities-message';
-            noActivitiesMessage.textContent = 'Este destino todavía no tiene actividades.';
-            activitiesList.after(noActivitiesMessage);
-          }
-          noActivitiesMessage.hidden = false;
-        }
-      } catch (error) {
-        console.error('No se pudo borrar la actividad:', error);
-        document.getElementById('activity-delete-error-message').textContent =
-          error.message || 'No se pudo borrar la actividad.';
-
-        bootstrap.Modal.getOrCreateInstance(
-          document.getElementById('activity-delete-error-modal')
-        ).show();
-      } finally {
-        button.disabled = false;
-        spinner.classList.add('d-none');
+        throw new Error(message);
       }
-    }, 1000);
+
+      const activity = form.closest('.activity-item');
+      const activitiesList = form.closest('#activities-list');
+      if (!activity || !activitiesList) {
+        throw new Error('No se pudo actualizar la lista de actividades.');
+      }
+
+      activity.remove();
+      if (!activitiesList.querySelector('.activity-item')) {
+        let noActivitiesMessage = document.getElementById('no-activities-message');
+        if (!noActivitiesMessage) {
+          noActivitiesMessage = document.createElement('p');
+          noActivitiesMessage.id = 'no-activities-message';
+          noActivitiesMessage.textContent = 'Este destino todavía no tiene actividades.';
+          activitiesList.after(noActivitiesMessage);
+        }
+        noActivitiesMessage.hidden = false;
+      }
+    } catch (error) {
+      console.error('No se pudo borrar la actividad:', error);
+      document.getElementById('activity-delete-error-message').textContent =
+        error.message || 'No se pudo borrar la actividad.';
+
+      bootstrap.Modal.getOrCreateInstance(
+        document.getElementById('activity-delete-error-modal')
+      ).show();
+    } finally {
+      button.disabled = false;
+      spinner.classList.add('d-none');
+    }
   });
 
   /**
