@@ -377,9 +377,74 @@ function escapeHtml(value) {
     });
 }
 
+function enableActivityTitleValidation(form) {
+    const field = form.elements.namedItem("activity-title");
+    const feedback = field.nextElementSibling;
+    let requestNumber = 0;
+
+    field.addEventListener("input", async () => {
+        const title = field.value.trim();
+        const currentRequest = ++requestNumber;
+
+        if (!title) {
+            field.classList.remove("is-invalid");
+            if (feedback?.classList.contains("invalid-feedback")) {
+                feedback.textContent = "";
+            }
+            return;
+        }
+
+        const destinationId = new URL(form.action).pathname.split("/")[2];
+        const activityId = form.classList.contains("activity-inline-edit")
+            ? form.closest(".activity-item")?.dataset.id
+            : "";
+        const params = new URLSearchParams({ title });
+
+        if (activityId) {
+            params.set("activityId", activityId);
+        }
+
+        try {
+            const response = await fetch(
+                `/api/destinations/${encodeURIComponent(destinationId)}/activities/check-title?${params}`
+            );
+
+            if (!response.ok) {
+                throw new Error(`Error del servidor (${response.status})`);
+            }
+
+            const result = await response.json();
+
+            if (currentRequest !== requestNumber || field.value.trim() !== title) {
+                return;
+            }
+
+            const message = result.exists
+                ? "Ya existe una actividad con ese título."
+                : "";
+            field.classList.toggle("is-invalid", message !== "");
+
+            if (feedback?.classList.contains("invalid-feedback")) {
+                feedback.textContent = message;
+            }
+        } catch (error) {
+            console.error("No se pudo comprobar el título de la actividad:", error);
+
+            if (currentRequest === requestNumber && field.value.trim() === title) {
+                field.classList.add("is-invalid");
+                if (feedback?.classList.contains("invalid-feedback")) {
+                    feedback.textContent = "No se pudo comprobar el título.";
+                }
+            }
+        }
+    });
+}
+
 const activityForm = document.getElementById("activityForm");
 
 if (activityForm) {
+    enableActivityTitleValidation(activityForm);
+
     activityForm.addEventListener("submit", async function(event) {
 
         if (!activityForm.action.endsWith("/new")) {
@@ -646,6 +711,7 @@ document.addEventListener("click", function(event) {
 
     const destinationId = new URL(activityForm.action).pathname.split("/")[2];
     form.action = `/destinations/${destinationId}/activities/${item.dataset.id}/edit`;
+    enableActivityTitleValidation(form);
 
     const cancel = document.createElement("button");
     cancel.type = "button";

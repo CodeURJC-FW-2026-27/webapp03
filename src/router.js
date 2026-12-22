@@ -160,6 +160,27 @@ router.get('/api/destinations/check-name', async (req, res) => {
     });
 });
 
+router.get('/api/destinations/:id/activities/check-title', async (req, res) => {
+    if (!ObjectId.isValid(req.params.id)) {
+        return res.status(404).json({ error: 'Destino no encontrado.' });
+    }
+
+    const title = String(req.query.title || '').trim();
+    const activityId = String(req.query.activityId || '');
+
+    if (activityId && !ObjectId.isValid(activityId)) {
+        return res.status(400).json({ error: 'El identificador de actividad no es válido.' });
+    }
+
+    const exists = title !== '' && await travel.activityTitleExists(
+        req.params.id,
+        title,
+        activityId || undefined
+    );
+
+    return res.json({ exists });
+});
+
 const createDestination = async (req, res) => {
     const isEditing = req.params.id !== undefined;
     const shouldRemoveExistingImage = isEditing &&
