@@ -505,6 +505,16 @@ if (activityForm) {
     });
 }
 
+function clearActivityImagePreview(form) {
+    const preview = form.querySelector(".activity-selected-image-preview");
+    const previewUrl = preview?.getAttribute("src");
+
+    if (previewUrl?.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+        preview.removeAttribute("src");
+    }
+}
+
 document.addEventListener("click", function(event) {
     const button = event.target.closest(".activity-edit-button");
     if (!button) return;
@@ -538,7 +548,89 @@ document.addEventListener("click", function(event) {
     form.elements.namedItem("activity-requires-booking").value =
         button.dataset.booking === "true" ? "yes" : "no";
 
-    form.elements.namedItem("image").required = false;
+    const imageInput = form.elements.namedItem("image");
+    imageInput.required = false;
+
+    const imageControls = document.createElement("div");
+    imageControls.className = "activity-image-controls mb-3";
+
+    const removeExistingImageInput = document.createElement("input");
+    removeExistingImageInput.type = "hidden";
+    removeExistingImageInput.name = "removeImage";
+    removeExistingImageInput.value = "false";
+
+    const currentImage = view.querySelector("img");
+    if (currentImage) {
+        const currentImageContainer = document.createElement("div");
+        currentImageContainer.className = "activity-current-image mb-3";
+
+        const currentImageLabel = document.createElement("p");
+        currentImageLabel.textContent = "Imagen actual:";
+
+        const currentImagePreview = new Image();
+        currentImagePreview.src = currentImage.src;
+        currentImagePreview.alt = currentImage.alt;
+        currentImagePreview.className = "img-fluid d-block mb-3";
+        currentImagePreview.style.maxWidth = "300px";
+
+        const removeExistingImageButton = document.createElement("button");
+        removeExistingImageButton.type = "button";
+        removeExistingImageButton.className = "btn btn-danger";
+        removeExistingImageButton.textContent = "Quitar imagen actual";
+        removeExistingImageButton.addEventListener("click", () => {
+            currentImageContainer.classList.add("d-none");
+            removeExistingImageInput.value = "true";
+        });
+
+        currentImageContainer.append(
+            currentImageLabel,
+            currentImagePreview,
+            removeExistingImageButton
+        );
+        imageControls.appendChild(currentImageContainer);
+    }
+
+    const selectedImageContainer = document.createElement("div");
+    selectedImageContainer.className = "activity-selected-image d-none mb-3";
+
+    const selectedImageLabel = document.createElement("p");
+    selectedImageLabel.textContent = "Imagen seleccionada:";
+
+    const selectedImagePreview = new Image();
+    selectedImagePreview.className = "img-fluid d-block mb-3 activity-selected-image-preview";
+    selectedImagePreview.alt = "Vista previa de la nueva imagen";
+    selectedImagePreview.style.maxWidth = "300px";
+
+    const removeSelectedImageButton = document.createElement("button");
+    removeSelectedImageButton.type = "button";
+    removeSelectedImageButton.className = "btn btn-danger";
+    removeSelectedImageButton.textContent = "Quitar imagen seleccionada";
+    removeSelectedImageButton.addEventListener("click", () => {
+        clearActivityImagePreview(form);
+        imageInput.value = "";
+        selectedImageContainer.classList.add("d-none");
+    });
+
+    selectedImageContainer.append(
+        selectedImageLabel,
+        selectedImagePreview,
+        removeSelectedImageButton
+    );
+
+    imageInput.before(imageControls, selectedImageContainer, removeExistingImageInput);
+
+    imageInput.addEventListener("change", () => {
+        clearActivityImagePreview(form);
+
+        const selectedFile = imageInput.files[0];
+        if (!selectedFile || !selectedFile.type.startsWith("image/")) {
+            selectedImageContainer.classList.add("d-none");
+            return;
+        }
+
+        selectedImagePreview.src = URL.createObjectURL(selectedFile);
+        selectedImageContainer.classList.remove("d-none");
+    });
 
     const destinationId = new URL(activityForm.action).pathname.split("/")[2];
     form.action = `/destinations/${destinationId}/activities/${item.dataset.id}/edit`;
@@ -549,6 +641,7 @@ document.addEventListener("click", function(event) {
     cancel.textContent = "Cancelar";
 
     cancel.onclick = () => {
+        clearActivityImagePreview(form);
         container.replaceChildren();
         container.classList.add("d-none");
         view.classList.remove("d-none");
@@ -665,6 +758,8 @@ document.addEventListener("submit", async function(event) {
 
             image.src = activity.imageUrl;
             image.alt = activity.title;
+        } else if (image) {
+            image.remove();
         }
 
         Object.assign(editButton.dataset, {
@@ -676,6 +771,7 @@ document.addEventListener("submit", async function(event) {
             image: activity.imageUrl || ""
         });
 
+        clearActivityImagePreview(form);
         container.replaceChildren();
         container.classList.add("d-none");
         view.classList.remove("d-none");

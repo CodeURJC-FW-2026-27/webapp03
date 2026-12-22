@@ -425,6 +425,7 @@ if (!destination) {
         }
     }
 
+    const removeExistingImage = req.body.removeImage === 'true';
     const activity = {
     _id: isEditing ? previousActivity._id : new ObjectId(),
     title: String(req.body['activity-title'] || '').trim(),
@@ -434,10 +435,10 @@ if (!destination) {
     requiresBooking: req.body['activity-requires-booking'] === 'yes',
     imageFilename: req.file
         ? req.file.filename
-        : previousActivity?.imageFilename || '',
+        : removeExistingImage ? '' : previousActivity?.imageFilename || '',
     imageUrl: req.file
         ? `/uploads/${req.file.filename}`
-        : previousActivity?.imageUrl || ''
+        : removeExistingImage ? '' : previousActivity?.imageUrl || ''
 };
 
 const fieldErrors = {};
@@ -513,7 +514,7 @@ if (isEditing) {
         });
     }
 
-    if (req.file && previousActivity.imageFilename) {
+    if ((req.file || removeExistingImage) && previousActivity.imageFilename) {
         await fs.rm(
             `${travel.UPLOADS_FOLDER}/${previousActivity.imageFilename}`,
             { force: true }
