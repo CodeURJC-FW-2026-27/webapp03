@@ -272,7 +272,7 @@ Durante el desarrollo también se puede usar `npm run watch` para reiniciar la a
 
 ## Vídeo demostrativo
 
-* **YouTube (mínimo 1 minuto):** [Enlace al vídeo de la Práctica 3](URL_DEL_VIDEO_P3)
+* **YouTube (mínimo 1 minuto):** [Enlace al vídeo de la Práctica 3](https://www.youtube.com/watch?v=hjLCG31jL9Y)
 
 ## Participación de miembros
 
